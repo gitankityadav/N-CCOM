@@ -1,0 +1,41 @@
+node_modules/
+server/node_modules/
+server/.env
+.env
+.DS_Store
+dist/
+coverage/
+.env.*
+!.env.example
+!**/.env.example
+.local/
+
+# Python FastAPI backend
+backend/.venv*/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+*.log
+*.backup
+
+# Database dumps and backups (keep outside version control)
+*.dump
+*.sql.gz
+*.before-*
+backend/.venv/
+.venv/
+
+# Credentials and keys
+*.pem
+*.key
+*.p12
+*.pfx
+admin-password
+app-password
+credentials*.json
+service-account*.json
+application_default_credentials.json
+
+# Tool runtime folders
+.github/modernize/

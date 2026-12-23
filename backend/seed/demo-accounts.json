@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "environment": "local",
+  "_comment": "Shipped demonstration accounts. Argon2id hashes only. Local use; rotate with scripts/provision_accounts.py --rotate.",
+  "accounts": [
+    {
+      "logins": [
+        "pcc1001",
+        "maya.patel@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$YLH/DFnmZkb5x8mD1pYDUg$ihqrus2ZrQ+TEW80baVeC/3tn+gFzxPByrfpfuHRauo",
+      "profile": {
+        "name": "Maya Patel",
+        "role": "Patient Care Coordinator",
+        "hospitalId": "HOSP0034"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "nur00380",
+        "jamie.rodriguez@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$+1hpkU7vXIIS7STc0+0WOw$mq6KR4mEXsfcsuK/CJTxb6YPW628zJzD6m2JHnA2Z6w",
+      "profile": {
+        "name": "Jamie Rodriguez",
+        "role": "Nurse",
+        "nurseId": "NUR00380"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "lead1001",
+        "rohan.menon@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$OQ0SGVoBzc7Lxc2hy9m1tQ$/nww4EL9djXxSLEA7RRmuWh2bYN1Emq6wANaGve0074",
+      "profile": {
+        "name": "Rohan Menon",
+        "role": "Healthcare Command Lead"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "bio1001",
+        "kavya.rao@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$8z0fbMYxA8OTZXKkhs6D0A$jFgEyrZTRPODG5e5SHQ5woH16zdv1bgab2V35iwfEmc",
+      "profile": {
+        "name": "Dr. Kavya Rao",
+        "role": "Biomedical Engineer Manager",
+        "hospitalId": "HOSP0034"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "ven1001",
+        "daniel.brooks@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$s2q7c1KxbGFmqIEWHkRE3Q$W6Uy8+EbGTQXEZnN9WFjwdwxmooV61ay/R8bbKh4+BU",
+      "profile": {
+        "name": "Daniel Brooks",
+        "role": "Vendor Service Manager"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "log1001",
+        "neha.kapoor@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$ER6h+2dprIe36OJlTFf4dA$QkAJf4MapzrfYygM3N4ooM0RDsbR9bT4yi45Y6ZU2+E",
+      "profile": {
+        "name": "Neha Kapoor",
+        "role": "Logistics Manager"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "adm1001",
+        "admin@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$K0VdIX/J/nPnRJCFOf50Hg$VELN6a8pecCSv3ZOpJgyPQ1zlfP65RPzg8tPe3AT0z4",
+      "profile": {
+        "name": "Alex Morgan",
+        "role": "Administrator"
+      },
+      "scope": "standard"
+    },
+    {
+      "logins": [
+        "0001",
+        "nur0001",
+        "emily.carter@carecompass.demo"
+      ],
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$XSLaZNZfOWE46G0SBeQ1Ow$q9ElKslU0ju7bZx9l7tbg+c11/h3zcgSxBILrd+mWBA",
+      "profile": {
+        "name": "Emily Carter",
+        "role": "Head Nurse",
+        "employeeId": "NUR0001"
+      },
+      "scope": "standard"
+    }
+  ]
+}

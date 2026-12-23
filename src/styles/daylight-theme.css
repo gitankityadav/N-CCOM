@@ -1,0 +1,692 @@
+﻿/* Care Compass Daylight reference: color and surface system adapted from the supplied HTML.
+   Layout, component placement, navigation order, and control geometry stay in app.css. */
+:root{
+  --ref-canvas:#fff6e8;--ref-ink:#14213d;--ref-muted:#51607a;--ref-line:#ece6d8;
+  --ref-purple:#7c3aed;--ref-blue:#2563eb;--ref-cyan:#0891b2;--ref-pink:#ffd9e6;
+  --ref-mint:#d3f5e4;--ref-yellow:#fde047;--ref-rose:#e11d48;--ref-white:#fff;
+}
+html{color-scheme:light}
+body{background:#fff6e8!important;color:var(--ref-ink)!important;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+.shell .bg{background:radial-gradient(900px 500px at 100% 0%,#ffd9e6 0,transparent 60%),radial-gradient(800px 500px at 20% 40%,#dbe7ff 0,transparent 60%),radial-gradient(900px 600px at 100% 80%,#d3f5e4 0,transparent 60%),#fff6e8!important}
+.shell .bg canvas{opacity:.025}
+.shell .b1{background:radial-gradient(circle,#ffd9e6,transparent 68%);opacity:.24}
+.shell .b2{background:radial-gradient(circle,#e9ddff,transparent 68%);opacity:.22}
+.shell .b3{background:radial-gradient(circle,#d3f5e4,transparent 68%);opacity:.2}
+.shell .bg-vignette{background:transparent}
+.shell h1,.shell h2,.shell h3,.shell h4,.login h1{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-.025em}
+.shell,.login{color:var(--ref-ink)}
+.shell .sidebar,.shell .topbar,.shell .bottom-nav{background:#fff!important;border-color:var(--ref-line)!important;box-shadow:0 8px 28px rgba(60,30,140,.075),0 1px 3px rgba(20,33,61,.04)!important}
+.shell .sidebar{color:var(--ref-ink)}
+.shell .brand b,.shell .user-chip b,.shell .crumb b{color:var(--ref-ink)}
+.shell .brand small,.shell .side-label,.shell .user-chip small,.shell .crumb,.shell .eyebrow{color:var(--ref-muted)}
+.shell .brand-mark,.shell .avatar{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.shell .nav{color:#51607a}
+.shell .nav:hover{color:#14213d}
+.shell .nav.active{color:#14213d}
+.shell .nav.active svg,.shell .bottom-nav button.active svg{color:#7c3aed}
+.shell .nav-pill,.shell .dock-pill{background:linear-gradient(100deg,#d8f3ef,#e9ddff 58%,#ffdbe3);border-color:#d9d2ff;box-shadow:0 6px 18px rgba(8,145,178,.1)}
+.shell .bottom-nav button{color:#51607a}
+.shell .bottom-nav button.active{color:#14213d}
+.shell .count-badge{background:#e11d48;color:#fff;box-shadow:0 3px 10px rgba(225,29,72,.2)}
+.shell .live{color:#065f46;background:#d3f5e4;border-color:#b6e6cd}
+.shell .live i{background:#10b981}
+.shell .topbar .icon-button{background:#fff;border-color:#d9d2ff;color:#51607a}
+.shell .topbar .icon-button:hover{background:#f4efff;color:#4c1d95;border-color:#c9b8ff}
+.shell .topbar button[aria-label="Alerts"]{background:#e11d48;color:#fff;border-color:#e11d48}
+.shell .topbar button[aria-label="Alerts"]:hover{background:#c81e47;color:#fff}
+.shell .content{color:var(--ref-ink)}
+.shell .page-heading h1{color:var(--ref-ink)}
+.shell .page-heading p,.shell .panel-head p,.shell .table-title p,.shell .workflow-banner p{color:var(--ref-muted)!important}
+.shell[data-tab="twin"] .page-heading{isolation:isolate}
+.shell[data-tab="twin"] .page-heading::before{content:"";position:absolute;z-index:-1;inset:-18px -20px;border-radius:34px;background:linear-gradient(120deg,#1d4ed8 0%,#6d28d9 55%,#db2777 100%);box-shadow:0 34px 60px -32px rgba(109,40,217,.7);pointer-events:none}
+.shell[data-tab="twin"] .page-heading h1,.shell[data-tab="twin"] .page-heading p,.shell[data-tab="twin"] .page-heading .eyebrow{color:#fff!important}
+.shell[data-tab="twin"] .page-heading .grad-text{background:none;color:#fde047}
+.shell[data-tab="twin"] .page-heading .date-pill{background:#fff;color:#14213d;border-color:#fff}
+.shell[data-tab="twin"] .page-heading .secondary{background:#fde047!important;border-color:#fde047!important;color:#14213d!important}
+.shell .grad-text{background:linear-gradient(110deg,#2563eb 0%,#7c3aed 55%,#db2777 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.shell .date-pill{background:#fff;border-color:#ece6d8;color:#51607a}
+.shell .primary:not(.iot-red-trigger),.shell .btn-primary{background:#fde047!important;color:#14213d!important;box-shadow:0 8px 20px rgba(253,224,71,.28)!important}
+.shell .primary:not(.iot-red-trigger):hover,.shell .btn-primary:hover{background:#fbdc25!important;box-shadow:0 10px 24px rgba(253,224,71,.34)!important}
+.shell .iot-red-trigger,.shell .iot-red-trigger.primary{background:#e11d48!important;color:#fff!important;box-shadow:0 8px 20px rgba(225,29,72,.2)!important}
+.shell .secondary{background:#fff!important;border-color:#d9d2ff!important;color:#33415c!important}
+.shell .secondary:hover{background:#f4efff!important;border-color:#c9b8ff!important;color:#4c1d95!important}
+.shell .text-button,.shell .row-action{color:#6d28d9!important}
+.shell .text-button:hover,.shell .row-action:hover{color:#4c1d95!important}
+.shell .data-notice{background:linear-gradient(110deg,#e9ddff,#dbe7ff 56%,#d3f5e4)!important;border-color:#d9d2ff!important;color:#33415c!important}
+.shell .data-notice b{color:#6d28d9!important}
+.shell .data-notice span{color:#51607a!important}
+.shell .kpi-card,.shell .panel,.shell .table-panel,.shell .telemetry-card,.shell .scenario-panel,.shell .facility-panel,.shell .facility-row,.shell .workflow-kpis>div,.shell .workflow-alert,.shell .workflow-banner,.shell .automation-toolbar,.shell .automation-explainer,.shell .patient-team-card,.shell .patient-team-member,.shell .urgent-alerts-panel,.shell .h6-candidate,.shell .iot-qr-panel,.shell .iot-event-config,.shell .iot-voice-panel,.shell .iot-flow,.shell .table-panel,.shell .drawer,.shell .modal,.shell .nurse-taskbar{
+ background:#fff!important;border-color:#ece6d8!important;box-shadow:0 14px 30px -22px rgba(60,30,140,.5),0 2px 8px rgba(20,33,61,.045)!important;color:#14213d!important
+}
+.shell .panel,.shell .table-panel,.shell .scenario-panel,.shell .facility-panel{border-radius:28px}
+.shell .scenario-panel{border:2px solid #d9d2ff!important}
+.shell .facility-panel{border:2px solid #b8e8ce!important}
+.shell .map-panel{border:2px solid #cfe0ff!important}
+.shell .panel-head,.shell .table-title{border-color:#ece6d8}
+.shell .panel-head h2,.shell .panel-head h3,.shell .table-title h2,.shell .section-title h2{color:#14213d}
+.shell .panel-head h2 svg{color:#7c3aed}
+.shell .section-title{color:#51607a}
+.shell .kpi-card{border-radius:26px}
+.shell .kpi-card strong,.shell .telemetry-card strong,.shell .workflow-kpis strong{color:#14213d}
+.shell .kpi-card>span,.shell .telemetry-card>div{color:#33415c}
+.shell .kpi-card small,.shell .telemetry-card small,.shell .workflow-kpis small{color:#51607a}
+.shell .kpi-grid .kpi-card:nth-child(4n+1){background:linear-gradient(145deg,#fff,#fff1f4)!important;border-color:#ffc2d1!important}
+.shell .kpi-grid .kpi-card:nth-child(4n+2){background:linear-gradient(145deg,#fff,#f4efff)!important;border-color:#d9d2ff!important}
+.shell .kpi-grid .kpi-card:nth-child(4n+3){background:linear-gradient(145deg,#fff,#eff8ff)!important;border-color:#cfe0ff!important}
+.shell .kpi-grid .kpi-card:nth-child(4n){background:linear-gradient(145deg,#fff,#effaf3)!important;border-color:#c6ead5!important}
+.shell .kpi-icon{box-shadow:none}
+.shell .kpi-icon.blue{background:#dbe7ff;color:#2563eb}.shell .kpi-icon.red{background:#ffd9e6;color:#e11d48}.shell .kpi-icon.amber{background:#fff6e8;color:#7c2d12}.shell .kpi-icon.purple{background:#e9ddff;color:#7c3aed}.shell .kpi-icon.green{background:#d3f5e4;color:#065f46}
+.shell .kpi-bar{background:#ece6d8}
+.shell .telemetry-card>div{color:#51607a}
+.shell .telemetry-card>div span{background:#e9ddff;color:#7c3aed}
+.shell .scenario-row+.scenario-row,.shell .workflow-alert,.shell .alert-row,.shell .audit-row{border-color:#ece6d8}
+.shell .scenario-row:hover{background:#f4efff}
+.shell .scenario-icon{box-shadow:none}
+.shell .scenario-copy b,.shell .facility-row b,.shell .alert-row b,.shell .audit-row b{color:#14213d}
+.shell .scenario-copy small,.shell .facility-row small,.shell .alert-row small,.shell .audit-row small{color:#51607a}
+.shell .scenario-action{background:#fde047!important;border-color:#fde047!important;color:#14213d!important}
+.shell .facility-row{border-radius:22px}
+.shell .facility-row>span{color:#0d9488}
+.shell .tag{background:#f4efff;color:#4c1d95;border-color:#d9d2ff}
+.shell .tag.red{background:#fff1f4!important;color:#9f1239!important;border-color:#ffc2d1!important}
+.shell .tag.amber{background:#fff6e8!important;color:#7c2d12!important;border-color:#ffecc2!important}
+.shell .tag.green{background:#d3f5e4!important;color:#065f46!important;border-color:#b8e8ce!important}
+.shell .tag.teal{background:#e8f7f7!important;color:#0e7490!important;border-color:#bde8e7!important}
+.shell .tag.violet{background:#f4efff!important;color:#4c1d95!important;border-color:#d9d2ff!important}
+.shell .severity,.shell .severity.critical,.shell .severity.high{box-shadow:none}
+.shell .danger-text{color:#e11d48!important;text-shadow:none}
+.shell .search{background:#fff;border-color:#d9d2ff;color:#51607a}
+.shell .search:focus-within{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+.shell .toolbar select,.shell .form-stack select,.shell .form-stack input,.shell .form-stack textarea,.shell .head-nurse-search input,.shell .h6-controls select,.shell .h6-reject-reason,.shell input:not([type="checkbox"]),.shell select,.shell textarea{background:#fff!important;border-color:#d9d2ff!important;color:#14213d!important}
+.shell input::placeholder,.shell textarea::placeholder{color:#77839a}
+.shell .toolbar select:focus,.shell .form-stack select:focus,.shell .form-stack input:focus,.shell .form-stack textarea:focus,.shell .head-nurse-search input:focus,.shell .h6-controls select:focus,.shell .h6-reject-reason:focus{border-color:#7c3aed!important;box-shadow:0 0 0 3px rgba(124,58,237,.12)!important}
+.shell select option{background:#fff;color:#14213d}
+.shell .table-scroll th{background:#f4efff!important;color:#51607a!important;border-color:#d9d2ff!important;backdrop-filter:none!important}
+.shell .table-scroll td{color:#33415c;border-color:#ece6d8}
+.shell .table-scroll td b{color:#14213d}
+.shell .table-scroll td small{color:#51607a}
+.shell .table-scroll tbody tr:hover td{background:#f4efff}
+.shell .table-scroll tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 #7c3aed}
+.shell .health{color:#14213d}.shell .health i{background:#ece6d8}.shell .health i::after{background:linear-gradient(90deg,#0d9488,#0891b2,#7c3aed)}
+.shell .leaflet-wrap{border-color:#d9d2ff;background:#eff8ff}
+.shell .leaflet-wrap .leaflet-container{background:#eff8ff}
+.shell .leaflet-wrap .leaflet-control-attribution{background:rgba(255,255,255,.92);color:#51607a}
+.shell .leaflet-wrap .leaflet-control-attribution a{color:#0e7490}
+.shell .leaflet-wrap .leaflet-bar a{background:#fff;color:#14213d;border-color:#d9d2ff}
+.shell .leaflet-wrap .leaflet-bar a:hover{background:#f4efff}
+.shell .leaflet-wrap .leaflet-popup-content-wrapper,.shell .leaflet-wrap .leaflet-popup-tip{background:#fff;color:#14213d;border-color:#d9d2ff;box-shadow:0 14px 30px rgba(60,30,140,.16);backdrop-filter:none}
+.shell .leaflet-wrap .leaflet-popup-content b{color:#7c3aed}
+.shell .map-legend{background:rgba(255,255,255,.94);border-color:#d9d2ff;color:#33415c;box-shadow:0 8px 20px rgba(60,30,140,.1);backdrop-filter:blur(10px)}
+.shell .workflow-banner{background:linear-gradient(115deg,#e9ddff,#dbe7ff 52%,#ffdbe3)!important;border-color:#d9d2ff!important}
+.shell[data-tab="patients"] .workflow-banner{background:linear-gradient(115deg,#ffdbe3,#e9ddff)!important;border-color:#ffc2d1!important}
+.shell[data-tab="staff"] .workflow-banner,.shell[data-tab="leave"] .workflow-banner{background:linear-gradient(115deg,#d3f5e4,#e8f7f7)!important;border-color:#b8e8ce!important}
+.shell[data-tab="logistics"] .workflow-banner,.shell[data-tab="ops"] .workflow-banner{background:linear-gradient(115deg,#dbe7ff,#e9ddff)!important;border-color:#cfe0ff!important}
+.shell[data-tab="resilience"] .workflow-banner{background:linear-gradient(115deg,#ffd9e6,#fff6e8)!important;border-color:#ffc2d1!important}
+.shell .workflow-kpis>div{border-color:#d9d2ff!important;border-radius:22px}
+.shell .clinical-kpi.critical{border-top-color:#e11d48!important;background:linear-gradient(145deg,#fff,#fff1f4)!important}
+.shell .clinical-kpi.high{border-top-color:#d97706!important;background:linear-gradient(145deg,#fff,#fff6e8)!important}
+.shell .clinical-kpi.staff,.shell .clinical-kpi.workforce{border-top-color:#0d9488!important;background:linear-gradient(145deg,#fff,#effaf3)!important}
+.shell .clinical-kpi.assignments{border-top-color:#7c3aed!important;background:linear-gradient(145deg,#fff,#f4efff)!important}
+.shell .clinical-kpi strong{color:#14213d!important}
+.shell .workflow-alert{border-bottom-color:#ece6d8!important}
+.shell .automation-toolbar,.shell .automation-explainer{border-color:#b8e8ce!important;background:#f4fff8}
+.shell .automation-explainer-icon{background:#d3f5e4;color:#065f46}
+.shell .automation-next-step{background:#effaf3;border-left-color:#0d9488}
+.shell .automation-next-step b{color:#0d766b}
+.shell .automation-event{border-color:#ece6d8}
+.shell .patient-team-card,.shell .patient-team-member{border-color:#d9d2ff}
+.shell .patient-team-member.current-nurse{background:#effaf3;border-color:#10b981}
+.shell .patient-team-counts span,.shell .team-workload{color:#065f46;background:#d3f5e4}
+.shell .urgent-alerts-panel{border:2px solid #ffc2d1!important;border-top:5px solid #e11d48!important;background:linear-gradient(135deg,#fff,#fff1f4)!important}
+.shell .nurse-taskbar{background:#14213d!important;border-color:#33415c!important;border-top-color:#fde047!important;color:#fff!important}
+.shell .nurse-taskbar-label{border-color:#33415c}.shell .nurse-taskbar-label b{color:#fff}.shell .nurse-taskbar-label small{color:#dbe7ff}
+.shell .nurse-task-chip{background:#ffdbe3;border-color:#ffc2d1;color:#7c2d12}.shell .nurse-task-chip b{color:#9f1239}
+.shell .drawer,.shell .modal{background:#fff!important;border-color:#d9d2ff!important;box-shadow:0 24px 60px rgba(60,30,140,.2)!important;color:#14213d!important}
+.shell .drawer-head h2{color:#14213d}
+.shell .detail-list>div{background:#fff;border-color:#ece6d8}
+.shell .detail-list small,.shell .kv dt,.shell .form-stack label{color:#51607a}
+.shell .kv dd{color:#33415c}
+.shell .overlay{background:rgba(20,33,61,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.shell .toast{background:#14213d;color:#fff;border-color:#fde047;border-bottom-color:#fde047;box-shadow:0 20px 40px -12px rgba(0,0,0,.5)}
+.shell .toast svg{color:#fde047}
+.shell .empty,.shell footer{color:#51607a}
+.iot-standalone-head,.iot-standalone-main .panel,.iot-standalone-main .iot-device-card,.iot-qr-panel{background:#fff!important;border-color:#d9d2ff!important;box-shadow:0 14px 30px -22px rgba(60,30,140,.45)!important;color:#14213d!important}
+.iot-standalone-head h1,.iot-standalone-main h2,.iot-standalone-main h3{font-family:'Space Grotesk','Inter',system-ui,sans-serif;color:#14213d}
+.iot-payload-note{background:#f4efff;border-color:#d9d2ff;color:#33415c}
+.iot-payload-note svg{color:#7c3aed}
+.login{background:radial-gradient(900px 500px at 0 10%,#ffd9e6 0,transparent 60%),radial-gradient(900px 600px at 100% 30%,#e9ddff 0,transparent 60%),radial-gradient(900px 600px at 30% 95%,#d3f5e4 0,transparent 60%),#fff6e8}
+.login-card{background:#fff!important;border:2px solid #d9d2ff!important;border-radius:30px;box-shadow:0 30px 50px -36px #7c3aed!important;color:#14213d!important}
+.login-card h1{color:#14213d}.login-card p{color:#51607a}.login-card label{color:#33415c}.login-card small{color:#51607a}
+/* AI workspaces use the reference's pink Sarah and violet Copilot identities. */
+.sarah-assistant-panel{background:linear-gradient(150deg,#ff8a6b,#e11d48 70%,#db2777)!important;border:2px solid #ffc2d1!important;border-radius:30px!important;box-shadow:0 30px 50px -28px rgba(225,29,72,.52)!important;color:#fff!important}
+.sarah-assistant-header{background:transparent!important;border-color:rgba(255,255,255,.35)!important}
+.sarah-assistant-heading strong,.sarah-assistant-heading small{color:#fff!important}
+.sarah-assistant-header-icon{background:#fff!important;color:#e11d48!important}
+.sarah-assistant-back,.sarah-assistant-close{background:#fff!important;border-color:#ffd9e6!important;color:#9f1239!important}
+.sarah-assistant-content{background:transparent!important}
+.sarah-assistant-greeting{background:#fff!important;border-color:#ffdbe3!important;color:#14213d!important}
+.sarah-assistant-option{background:#fff!important;border-color:#ffc2d1!important;color:#14213d!important}
+.sarah-assistant-option small{background:#d3f5e4;color:#065f46}
+.sarah-agent-workspace,.sarah-agent-toolbar p,.sarah-agent-section h3,.sarah-analysis-heading h3,.sarah-findings>h3{color:#14213d}
+.sarah-agent-metrics>div,.sarah-agent-record,.sarah-finding{background:#fff;border-color:#ffc2d1;box-shadow:0 8px 20px rgba(80,0,30,.08)}
+.sarah-agent-live,.sarah-analysis-kicker,.sarah-findings>h3 svg{color:#e11d48}
+.sarah-agent-notice{background:#fff6e8;border-color:#ffecc2;color:#7c2d12}
+.sarah-analysis-check{background:#d3f5e4;color:#065f46}
+.sarah-finding.critical,.sarah-finding.high{background:#fff1f4;border-color:#ffc2d1}
+.cc-copilot-panel{background:linear-gradient(150deg,#2563eb,#7c3aed 65%,#c026d3)!important;border:2px solid #c9b8ff!important;border-radius:30px!important;box-shadow:0 30px 50px -28px rgba(124,58,237,.55)!important;color:#fff!important}
+.cc-copilot-head,.cc-copilot-form{background:transparent!important;border-color:rgba(255,255,255,.35)!important}
+.cc-copilot-head strong,.cc-copilot-head small{color:#fff!important}
+.cc-copilot-head button{background:#fff!important;border-color:#c9b8ff!important;color:#4c1d95!important}
+.cc-copilot-messages{background:transparent!important}
+.cc-copilot-msg{background:#e9ddff!important;border-color:#c9b8ff!important;color:#4c1d95!important}
+.cc-copilot-msg.user{background:#fff!important;border-color:#cfe0ff!important;color:#14213d!important}
+.cc-copilot-prompts{background:transparent!important}
+.cc-copilot-prompts button{background:#f4efff!important;border-color:#c9b8ff!important;color:#4c1d95!important}
+.cc-copilot-disclaimer{color:#fff!important}
+.cc-copilot-form textarea{background:#fff!important;border-color:#c9b8ff!important;color:#14213d!important}
+.cc-copilot-form button{background:#fde047!important;color:#14213d!important}
+@media(max-width:760px){.shell .kpi-grid .kpi-card,.shell .panel,.shell .table-panel{box-shadow:0 10px 26px rgba(60,30,140,.09)!important}}
+
+/* Care Compass clinical command system: visual-only palette and component polish. */
+:root{
+ --ref-canvas:#edf4f7;--ref-ink:#173247;--ref-muted:#5b7181;--ref-line:#d8e5eb;
+ --ref-purple:#2475a5;--ref-blue:#257bb2;--ref-cyan:#087f88;--ref-pink:#ffebe6;
+ --ref-mint:#d9f2e7;--ref-yellow:#f4c66b;--ref-rose:#d94f5d;--ref-white:#fff;
+ --teal:#087f83;--cyan:#277fb3;--violet:#2475a5;--purple:#2475a5;
+ --purple-soft:#e8f2f7;--rose:#d94f5d;--green:#21845f;--amber:#c77a17;
+ --grad:linear-gradient(112deg,#07877f 0%,#197fae 58%,#215c82 100%);
+ --cc-clinical-ink:#173247;--cc-clinical-muted:#627b89;--cc-clinical-line:#d8e5eb;
+}
+
+html{color-scheme:light}
+body{background:#edf4f7!important;color:#173247!important}
+body:has(.command-center){background:#edf4f7!important;color:#173247!important}
+.shell .bg,body:has(.command-center) .bg{
+ background:
+  radial-gradient(900px 560px at 94% 0%,rgba(32,145,158,.14),transparent 64%),
+  radial-gradient(840px 540px at 0% 18%,rgba(53,137,190,.12),transparent 64%),
+  radial-gradient(760px 500px at 72% 100%,rgba(59,166,121,.10),transparent 66%),
+  linear-gradient(140deg,#f5f9fa 0%,#edf4f7 52%,#f1f7f5 100%)!important;
+}
+.shell .bg canvas{opacity:.08}
+.shell .b1{background:radial-gradient(circle,rgba(13,148,136,.25),transparent 68%);opacity:.48}
+.shell .b2{background:radial-gradient(circle,rgba(42,129,184,.2),transparent 68%);opacity:.42}
+.shell .b3{background:radial-gradient(circle,rgba(53,157,108,.17),transparent 68%);opacity:.38}
+.shell .bg-vignette{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 35%,rgba(228,239,242,.18))}
+
+/* Persona accents change with the signed-in role; workflow layout stays intact. */
+.shell{--persona:#087f83;--persona-deep:#075f6d;--persona-soft:#e3f4f2;--persona-glow:rgba(8,127,131,.15)}
+.shell[data-role="Nurse"]{--persona:#21845f;--persona-deep:#146444;--persona-soft:#e5f5ec;--persona-glow:rgba(33,132,95,.14)}
+.shell[data-role="Head Nurse"]{--persona:#087f83;--persona-deep:#075f6d;--persona-soft:#e3f4f2;--persona-glow:rgba(8,127,131,.15)}
+.shell[data-role="Logistics Manager"]{--persona:#2678b1;--persona-deep:#175b8b;--persona-soft:#e7f2f9;--persona-glow:rgba(38,120,177,.15)}
+.shell[data-role="Technician"]{--persona:#147f99;--persona-deep:#0b6179;--persona-soft:#e2f3f6;--persona-glow:rgba(20,127,153,.15)}
+.shell[data-role="Auditor"]{--persona:#a86a19;--persona-deep:#805016;--persona-soft:#fbf1df;--persona-glow:rgba(168,106,25,.15)}
+.shell[data-role="Doctor"]{--persona:#147c9f;--persona-deep:#105d7a;--persona-soft:#e5f3f8;--persona-glow:rgba(20,124,159,.15)}
+.shell[data-role="Administrator"]{--persona:#176f94;--persona-deep:#104f71;--persona-soft:#e5f1f7;--persona-glow:rgba(23,111,148,.15)}
+.shell[data-tab="logistics"]{--persona:#2678b1;--persona-deep:#175b8b;--persona-soft:#e7f2f9;--persona-glow:rgba(38,120,177,.15)}
+.shell[data-tab="ops"]{--persona:#147f99;--persona-deep:#0b6179;--persona-soft:#e2f3f6;--persona-glow:rgba(20,127,153,.15)}
+.shell[data-tab="resilience"],.shell[data-tab="automation"]{--persona:#bd741a;--persona-deep:#8d5212;--persona-soft:#fbf1df;--persona-glow:rgba(189,116,26,.15)}
+
+/* Dark navy is reserved for high-focus navigation and command surfaces. */
+html:not([data-cc-mode="dark"]) .shell .sidebar{
+ color:#e9f4f7!important;background:linear-gradient(165deg,#12364b 0%,#102d43 52%,#0d3b49 100%)!important;
+ border:1px solid rgba(151,208,215,.18)!important;box-shadow:0 22px 54px rgba(17,52,72,.23),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+html:not([data-cc-mode="dark"]) .shell .brand b{color:#f6fbfc!important}
+html:not([data-cc-mode="dark"]) .shell .brand small,html:not([data-cc-mode="dark"]) .shell .side-label{color:#a9c3cc!important}
+html:not([data-cc-mode="dark"]) .shell .brand-divider{background:rgba(195,224,229,.32)}
+html:not([data-cc-mode="dark"]) .shell .nav{color:#c2d5dc}
+html:not([data-cc-mode="dark"]) .shell .nav:hover{color:#fff;background:rgba(255,255,255,.055)}
+html:not([data-cc-mode="dark"]) .shell .nav-pill{background:linear-gradient(100deg,rgba(20,166,152,.28),rgba(45,139,184,.3));border-color:rgba(119,219,207,.35);box-shadow:0 8px 24px rgba(4,24,36,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+html:not([data-cc-mode="dark"]) .shell .nav.active{color:#fff}
+html:not([data-cc-mode="dark"]) .shell .nav.active svg{color:#65d4c4}
+html:not([data-cc-mode="dark"]) .shell .sidebar .user-chip{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px}
+html:not([data-cc-mode="dark"]) .shell .sidebar .user-chip b{color:#f5fbfc!important}
+html:not([data-cc-mode="dark"]) .shell .sidebar .user-chip small{color:#b4cbd2!important}
+html:not([data-cc-mode="dark"]) .shell .sidebar .avatar{background:linear-gradient(140deg,#13a395,#287fa9);color:#fff}
+html:not([data-cc-mode="dark"]) .shell .sidebar .signout{color:#d1e1e5}
+
+html:not([data-cc-mode="dark"]) .shell .topbar{
+ background:rgba(255,255,255,.92)!important;border:1px solid #d7e5eb!important;
+ box-shadow:0 10px 28px rgba(24,66,88,.075),inset 0 1px 0 #fff!important;backdrop-filter:blur(18px) saturate(130%);
+}
+html:not([data-cc-mode="dark"]) .shell .crumb{color:#718692}
+html:not([data-cc-mode="dark"]) .shell .crumb b{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .icon-button{background:#f2f8fa!important;border-color:#d8e5eb!important;color:#426474!important;transition:transform .22s ease,background .22s ease,color .22s ease,box-shadow .22s ease}
+html:not([data-cc-mode="dark"]) .shell .icon-button:hover{background:#e2f3f1!important;color:var(--persona-deep)!important;transform:translateY(-2px);box-shadow:0 6px 14px var(--persona-glow)}
+html:not([data-cc-mode="dark"]) .shell .avatar.small{background:linear-gradient(140deg,var(--persona),#286f9b);color:#fff}
+
+html:not([data-cc-mode="dark"]) .shell .content{color:#173247}
+html:not([data-cc-mode="dark"]) .shell .page-heading h1{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .page-heading .eyebrow{color:var(--persona-deep)!important}
+html:not([data-cc-mode="dark"]) .shell .page-heading p{color:#5c7482!important}
+html:not([data-cc-mode="dark"]) .shell .grad-text{background:linear-gradient(105deg,#07877f 0%,#197fae 65%,#215c82 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading{isolation:isolate}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading::before{
+ background:linear-gradient(112deg,#12364b 0%,#0d596b 58%,#0b7d7d 100%)!important;
+ box-shadow:0 28px 58px -32px rgba(8,91,109,.55)!important;border:1px solid rgba(166,225,222,.19);
+}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading h1,html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading p,html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading .eyebrow{color:#f4fbfc!important}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading .grad-text{background:none;color:#78dfcf;-webkit-text-fill-color:#78dfcf}
+html:not([data-cc-mode="dark"]) .shell .date-pill{background:#fff;border-color:#dbe7ec;color:#536d7a}
+html:not([data-cc-mode="dark"]) .shell .hero-ecg path{stroke:#83dfd2}
+
+/* KPI cards use meaningful clinical tones instead of arbitrary nth-card colors. */
+html:not([data-cc-mode="dark"]) .shell .kpi-card{position:relative;overflow:hidden;border:1px solid #dbe7ec!important;border-radius:20px!important;background:linear-gradient(145deg,#fff 0%,#f8fbfc 100%)!important;box-shadow:0 9px 24px rgba(24,66,88,.065)!important;transition:transform .26s ease,box-shadow .26s ease,border-color .26s ease}
+html:not([data-cc-mode="dark"]) .shell .kpi-card::after{content:"";position:absolute;right:-35px;top:-48px;width:130px;height:130px;border-radius:50%;background:var(--persona-soft);opacity:.8;pointer-events:none}
+html:not([data-cc-mode="dark"]) .shell .kpi-card:hover{transform:translateY(-4px);border-color:#bddbdc!important;box-shadow:0 16px 32px rgba(24,66,88,.11)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-card>span{position:relative;z-index:1;color:#597482!important;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+html:not([data-cc-mode="dark"]) .shell .kpi-card strong{position:relative;z-index:1;color:#173247!important;font-variant-numeric:tabular-nums}
+html:not([data-cc-mode="dark"]) .shell .kpi-card small{position:relative;z-index:1;color:#708691!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-card.blue{border-top:4px solid #287fb3!important;background:linear-gradient(145deg,#fff,#edf7fb)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-card.red{border-top:4px solid #d94f5d!important;background:linear-gradient(145deg,#fff,#fff2f1)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-card.amber{border-top:4px solid #c77a17!important;background:linear-gradient(145deg,#fff,#fff8e9)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-card.purple{border-top:4px solid #148b87!important;background:linear-gradient(145deg,#fff,#edf8f6)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-icon.blue{background:#dff0f8!important;color:#247bb2!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-icon.red{background:#ffebe9!important;color:#d94f5d!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-icon.amber{background:#fff2d7!important;color:#a86612!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-icon.purple{background:#def2ef!important;color:#087f83!important}
+
+/* Clinical cards, operational lists and filters share a clearer surface system. */
+html:not([data-cc-mode="dark"]) .shell .panel,html:not([data-cc-mode="dark"]) .shell .table-panel,html:not([data-cc-mode="dark"]) .shell .telemetry-card,html:not([data-cc-mode="dark"]) .shell .scenario-panel,html:not([data-cc-mode="dark"]) .shell .facility-panel,html:not([data-cc-mode="dark"]) .shell .facility-row,html:not([data-cc-mode="dark"]) .shell .workflow-alert,html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div{
+ background:linear-gradient(155deg,#fff 0%,#f9fcfd 100%)!important;border-color:#dce8ed!important;color:#173247!important;
+ box-shadow:0 10px 26px rgba(24,66,88,.06)!important;
+}
+html:not([data-cc-mode="dark"]) .shell .panel,html:not([data-cc-mode="dark"]) .shell .table-panel,html:not([data-cc-mode="dark"]) .shell .scenario-panel,html:not([data-cc-mode="dark"]) .shell .facility-panel{border-radius:22px}
+html:not([data-cc-mode="dark"]) .shell .panel-head,html:not([data-cc-mode="dark"]) .shell .table-title{border-color:#e4edf0}
+html:not([data-cc-mode="dark"]) .shell .panel-head h2 svg,html:not([data-cc-mode="dark"]) .shell .panel-head h3 svg{color:var(--persona)!important}
+html:not([data-cc-mode="dark"]) .shell .panel-head h2,html:not([data-cc-mode="dark"]) .shell .panel-head h3,html:not([data-cc-mode="dark"]) .shell .table-title h2{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .panel-head p,html:not([data-cc-mode="dark"]) .shell .table-title p,html:not([data-cc-mode="dark"]) .shell .workflow-banner p{color:#607987!important}
+html:not([data-cc-mode="dark"]) .shell .section-title h2{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-banner{background:linear-gradient(112deg,#e3f4f2 0%,#e9f3f8 56%,#eef7f1 100%)!important;border-color:#cfe3e5!important;box-shadow:0 12px 30px rgba(28,89,102,.07)}
+html:not([data-cc-mode="dark"]) .shell .workflow-banner .eyebrow{color:var(--persona-deep)!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-banner h2{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div{border-top:3px solid var(--persona)!important;border-radius:16px!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis strong{color:#173247!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis small{color:#617b89!important}
+html:not([data-cc-mode="dark"]) .shell .data-notice{background:linear-gradient(100deg,#e2f4f0,#e9f3f8 68%,#eef7f1)!important;border:1px solid #cfe5e1!important;border-radius:15px;color:#41616d!important;box-shadow:0 8px 20px rgba(24,90,96,.055)}
+html:not([data-cc-mode="dark"]) .shell .data-notice b{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .shell .data-notice span{color:#536f7c!important}
+
+html:not([data-cc-mode="dark"]) .shell .primary,html:not([data-cc-mode="dark"]) .shell .btn-primary{background:linear-gradient(110deg,#087f83,#267eb0)!important;color:#fff!important;border:1px solid rgba(4,101,107,.2);box-shadow:0 7px 18px rgba(8,127,131,.2)!important;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+html:not([data-cc-mode="dark"]) .shell .primary:hover,html:not([data-cc-mode="dark"]) .shell .btn-primary:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 11px 23px rgba(8,127,131,.26)!important}
+html:not([data-cc-mode="dark"]) .shell .secondary{background:#f0f7f9!important;border:1px solid #d4e4e9!important;color:#315d70!important;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+html:not([data-cc-mode="dark"]) .shell .secondary:hover{background:#e1f2f0!important;border-color:#b9ddd8!important;color:#075f6d!important;transform:translateY(-1px)}
+html:not([data-cc-mode="dark"]) .shell .text-button,html:not([data-cc-mode="dark"]) .shell .row-action{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .shell input,html:not([data-cc-mode="dark"]) .shell select,html:not([data-cc-mode="dark"]) .shell textarea{border-color:#d6e4e9;color:#173247}
+html:not([data-cc-mode="dark"]) .shell input:focus,html:not([data-cc-mode="dark"]) .shell select:focus,html:not([data-cc-mode="dark"]) .shell textarea:focus{border-color:#4bb5aa;box-shadow:0 0 0 3px rgba(8,127,131,.12)}
+html:not([data-cc-mode="dark"]) .shell select option{background:#fff;color:#173247}
+
+html:not([data-cc-mode="dark"]) .shell .tag{background:#edf5f8;color:#486b7b;border-color:#d9e7ec}
+html:not([data-cc-mode="dark"]) .shell .tag.red{background:#fff0ef!important;color:#b63f4d!important;border-color:#f1c9ca!important}
+html:not([data-cc-mode="dark"]) .shell .tag.amber{background:#fff5e1!important;color:#926014!important;border-color:#eed9a9!important}
+html:not([data-cc-mode="dark"]) .shell .tag.green{background:#e7f5ed!important;color:#1f7756!important;border-color:#c9e6d4!important}
+html:not([data-cc-mode="dark"]) .shell .tag.teal{background:#e1f3f1!important;color:#08756f!important;border-color:#c1e4df!important}
+html:not([data-cc-mode="dark"]) .shell .tag.violet,html:not([data-cc-mode="dark"]) .shell .chip.purple{background:#e7f1f7!important;color:#276d93!important;border-color:#c9e0eb!important}
+html:not([data-cc-mode="dark"]) .shell .alert-row,html:not([data-cc-mode="dark"]) .shell .audit-row,html:not([data-cc-mode="dark"]) .shell .scenario-row+.scenario-row{border-color:#e3ecef!important}
+html:not([data-cc-mode="dark"]) .shell .alert-row:hover,html:not([data-cc-mode="dark"]) .shell .scenario-row:hover{background:#f0f8f8!important}
+html:not([data-cc-mode="dark"]) .shell .scenario-icon{background:#e2f2f3!important;color:#127c86!important}
+html:not([data-cc-mode="dark"]) .shell .scenario-action{background:#e0f2ef!important;border:1px solid #c5e4df!important;color:#08756f!important}
+html:not([data-cc-mode="dark"]) .shell .scenario-action:hover{background:#cde9e4!important}
+
+/* The GIS remains the visual anchor; occupancy colors are readable over its dark tiles. */
+html:not([data-cc-mode="dark"]) .shell .map-panel{border:1px solid #b9d8de!important;border-top:4px solid #0b8790!important;background:linear-gradient(150deg,#fff,#f3fafb)!important;box-shadow:0 18px 38px rgba(22,81,102,.12)!important}
+.leaflet-wrap{border:1px solid rgba(93,171,177,.38)!important;border-radius:17px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 24px rgba(14,46,61,.16)}
+.leaflet-wrap .leaflet-control-attribution{background:rgba(12,39,53,.82)!important;color:#c2d6dc!important}
+.leaflet-wrap .leaflet-bar a{background:rgba(16,48,64,.94)!important;color:#eaf6f7!important;border-color:rgba(191,225,229,.24)!important}
+.leaflet-wrap .leaflet-bar a:hover{background:#087f83!important}
+.leaflet-wrap .leaflet-popup-content-wrapper,.leaflet-wrap .leaflet-popup-tip{background:#12384b!important;color:#edf8f8!important;border-color:rgba(139,207,208,.3)!important}
+.leaflet-wrap .leaflet-popup-content b{color:#75d8c9!important}
+.map-legend{background:rgba(13,43,60,.94);border:1px solid rgba(173,218,221,.26);box-shadow:0 8px 20px rgba(5,24,37,.22);color:#e6f2f4}
+
+/* Warm red is reserved for urgent clinical states; system AI stays blue/teal. */
+.cc-copilot-panel{background:linear-gradient(145deg,#176d91,#087f83 72%,#135d70)!important;border-color:#a9dcd7!important;box-shadow:0 26px 54px -30px rgba(8,93,116,.5)!important}
+.cc-copilot-head button,.cc-copilot-prompts button{background:#e9f5f7!important;border-color:#c6e0e7!important;color:#23576e!important}
+.cc-copilot-msg{background:#e3f2f4!important;border-color:#c7e2e5!important;color:#174e5d!important}
+.cc-copilot-msg.user{background:#fff!important;border-color:#d6e6eb!important;color:#173247!important}
+.cc-copilot-form button{background:#f4c66b!important;color:#47330e!important}
+.sarah-assistant-panel{background:linear-gradient(145deg,#cf554e,#b83d50 66%,#873b4c)!important;border-color:#f0b8ac!important;box-shadow:0 26px 52px -30px rgba(166,57,63,.45)!important}
+.sarah-assistant-live,.sarah-assistant-header-icon{color:#b83d50!important}
+
+/* Login keeps its compass/EKG identity with a calmer clinical color story. */
+.login{background:radial-gradient(850px 560px at 12% 6%,rgba(12,140,137,.19),transparent 62%),radial-gradient(850px 580px at 92% 20%,rgba(45,128,183,.16),transparent 62%),radial-gradient(760px 520px at 55% 100%,rgba(52,155,106,.13),transparent 64%),linear-gradient(145deg,#f1f7f8,#eaf2f5 60%,#f2f7f4)!important}
+.compass-halo{background:radial-gradient(circle,rgba(12,151,139,.2),rgba(39,123,172,.11) 48%,transparent 72%)!important}
+.ring-line.faint{stroke:rgba(40,133,164,.4)!important}
+.needle-s{fill:rgba(39,123,172,.72)!important}
+.login-card{background:rgba(255,255,255,.94)!important;border:1px solid #cfe0e5!important;border-top:4px solid #0b8784!important;border-radius:24px!important;box-shadow:0 28px 70px rgba(22,73,92,.17),0 3px 12px rgba(22,73,92,.06)!important;backdrop-filter:blur(18px)}
+.login-card h1 .grad-text{background:linear-gradient(105deg,#087f83,#267bb0)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+.login-card .eyebrow{color:#08756f!important}
+.login-card label{color:#37596a!important}
+.login-glare{background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(11,135,132,.12),transparent 55%)}
+.login-ecg path{stroke:#0b958c}
+
+@keyframes clinicalLivePulse{0%,100%{box-shadow:0 0 0 0 rgba(30,155,114,.18)}50%{box-shadow:0 0 0 6px rgba(30,155,114,0)}}
+html:not([data-cc-mode="dark"]) .shell .live.is-connected i{background:#25a876!important;animation:clinicalLivePulse 2.8s ease-out infinite}
+html:not([data-cc-mode="dark"]) .shell .dot-badge{background:#d94f5d;box-shadow:0 0 0 3px rgba(217,79,93,.13)}
+.shell .panel,.shell .kpi-card,.shell .scenario-row,.shell .workflow-alert{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.shell .scenario-row:hover,.shell .workflow-alert:hover{transform:translateY(-2px)}
+
+@media(max-width:1100px){
+ html:not([data-cc-mode="dark"]) .shell .sidebar{box-shadow:0 12px 34px rgba(17,52,72,.2)!important}
+}
+@media(max-width:760px){
+ html:not([data-cc-mode="dark"]) .shell .topbar{background:rgba(255,255,255,.96)!important}
+ html:not([data-cc-mode="dark"]) .shell .bottom-nav{background:rgba(255,255,255,.96)!important;border-top:1px solid #d8e5eb;box-shadow:0 -8px 24px rgba(24,66,88,.08)}
+ html:not([data-cc-mode="dark"]) .shell .bottom-nav button{color:#627c89}
+ html:not([data-cc-mode="dark"]) .shell .bottom-nav button.active{color:var(--persona-deep);background:var(--persona-soft)}
+ html:not([data-cc-mode="dark"]) .shell .bottom-nav button.active svg{color:var(--persona)}
+}
+@media(prefers-reduced-motion:reduce){
+ .shell .live.is-connected i,.shell .panel,.shell .kpi-card,.shell .scenario-row,.shell .workflow-alert,.shell .primary,.shell .secondary{animation:none!important;transition:none!important}
+}
+
+/* Ocean, aqua and emerald finish: color and depth only; component geometry is unchanged. */
+:root{
+ --ref-canvas:#eef5f8;--ref-ink:#163449;--ref-muted:#5a7483;--ref-line:#d7e5eb;
+ --ref-purple:#176f96;--ref-blue:#176f96;--ref-cyan:#0b9b9e;--ref-pink:#fff0ed;
+ --ref-mint:#d8f2e8;--ref-yellow:#f3c66b;--ref-rose:#d74d59;--ref-white:#fff;
+ --teal:#0b8585;--cyan:#1687b4;--violet:#2479a2;--purple:#2479a2;
+ --purple-soft:#e7f2f7;--rose:#d74d59;--green:#18845f;--amber:#bd761b;
+ --grad:linear-gradient(112deg,#0a8585 0%,#157eaa 58%,#155c7c 100%);
+ --cc-clinical-ink:#163449;--cc-clinical-muted:#5a7483;--cc-clinical-line:#d7e5eb;
+}
+html:not([data-cc-mode="dark"]) body{background:#eef5f8!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .bg{
+ background:radial-gradient(900px 560px at 94% 0%,rgba(16,151,158,.12),transparent 64%),
+ radial-gradient(840px 540px at 0% 18%,rgba(40,126,181,.11),transparent 64%),
+ radial-gradient(760px 500px at 72% 100%,rgba(46,151,106,.09),transparent 66%),
+ linear-gradient(140deg,#f7fafb 0%,#eef5f8 52%,#f1f8f5 100%)!important;
+}
+
+/* Ocean-blue navigation with a high-contrast aqua selection. */
+html:not([data-cc-mode="dark"]) .shell .sidebar{
+ color:#f2fbfc!important;
+ background:linear-gradient(165deg,#075677 0%,#0b627b 48%,#08756f 100%)!important;
+ border-color:rgba(175,226,230,.25)!important;
+ box-shadow:0 22px 54px rgba(17,67,86,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+html:not([data-cc-mode="dark"]) .shell .brand b,
+html:not([data-cc-mode="dark"]) .shell .sidebar .user-chip b{color:#f7fcfd!important}
+html:not([data-cc-mode="dark"]) .shell .brand small,
+html:not([data-cc-mode="dark"]) .shell .side-label,
+html:not([data-cc-mode="dark"]) .shell .sidebar .user-chip small{color:#c1dbe1!important}
+html:not([data-cc-mode="dark"]) .shell .brand-mark,
+html:not([data-cc-mode="dark"]) .shell .sidebar .avatar{background:linear-gradient(140deg,#38c9b4,#53bde0)!important;color:#07394c!important}
+html:not([data-cc-mode="dark"]) .shell .nav{color:#e0eff2!important}
+html:not([data-cc-mode="dark"]) .shell .nav:hover{color:#fff!important;background:rgba(255,255,255,.09)!important}
+html:not([data-cc-mode="dark"]) .shell .nav-pill,
+html:not([data-cc-mode="dark"]) .shell .dock-pill{background:linear-gradient(100deg,#baf3e5,#a9e8ed)!important;border-color:#d1fff2!important;box-shadow:0 7px 20px rgba(3,39,57,.19),inset 0 1px 0 rgba(255,255,255,.72)!important}
+html:not([data-cc-mode="dark"]) .shell .nav.active{color:#104358!important}
+html:not([data-cc-mode="dark"]) .shell .nav.active svg{color:#087a78!important}
+html:not([data-cc-mode="dark"]) .shell .sidebar .signout{color:#e2f1f3!important}
+html:not([data-cc-mode="dark"]) .shell .sidebar .signout:hover{color:#ffb9ae!important}
+
+/* Header, identity, live health and status colors. */
+html:not([data-cc-mode="dark"]) .shell .topbar{border-color:#d5e4e9!important}
+html:not([data-cc-mode="dark"]) .shell .crumb{color:#637d8a!important}
+html:not([data-cc-mode="dark"]) .shell .crumb b{color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .live{color:#146b4c!important;background:#e0f4e9!important;border-color:#bde4cf!important}
+html:not([data-cc-mode="dark"]) .shell .live i{background:#18845f!important}
+html:not([data-cc-mode="dark"]) .shell .dot-badge{background:#d74d59!important;box-shadow:0 0 0 3px rgba(215,77,89,.14)!important}
+html:not([data-cc-mode="dark"]) .shell .page-heading h1{color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .page-heading p{color:#5a7483!important}
+html:not([data-cc-mode="dark"]) .shell .page-heading .eyebrow{color:var(--persona-deep)!important}
+html:not([data-cc-mode="dark"]) .shell .grad-text{background:linear-gradient(105deg,#087f83 0%,#197eaa 65%,#155c7c 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading::before{background:linear-gradient(112deg,#0c3f5c 0%,#0b6879 58%,#0a8b85 100%)!important;box-shadow:0 28px 58px -32px rgba(8,91,109,.42)!important}
+html:not([data-cc-mode="dark"]) .shell[data-tab="twin"] .page-heading .grad-text{background:none;color:#8de5d2;-webkit-text-fill-color:#8de5d2}
+
+/* Clean clinical surfaces, actions, tables and status chips. */
+html:not([data-cc-mode="dark"]) .shell .kpi-card,
+html:not([data-cc-mode="dark"]) .shell .panel,
+html:not([data-cc-mode="dark"]) .shell .table-panel,
+html:not([data-cc-mode="dark"]) .shell .telemetry-card,
+html:not([data-cc-mode="dark"]) .shell .scenario-panel,
+html:not([data-cc-mode="dark"]) .shell .facility-panel,
+html:not([data-cc-mode="dark"]) .shell .facility-row,
+html:not([data-cc-mode="dark"]) .shell .workflow-alert,
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div,
+html:not([data-cc-mode="dark"]) .shell .patient-team-card,
+html:not([data-cc-mode="dark"]) .shell .patient-team-member{border-color:#d9e7ec!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .panel-head h2,
+html:not([data-cc-mode="dark"]) .shell .panel-head h3,
+html:not([data-cc-mode="dark"]) .shell .table-title h2,
+html:not([data-cc-mode="dark"]) .shell .section-title h2{color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .panel-head h2 svg,
+html:not([data-cc-mode="dark"]) .shell .panel-head h3 svg{color:var(--persona)!important}
+html:not([data-cc-mode="dark"]) .shell .kpi-icon.purple,
+html:not([data-cc-mode="dark"]) .shell .clinical-kpi.assignments{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .shell .workflow-banner{background:linear-gradient(112deg,#e0f3ef 0%,#e7f3f8 56%,#edf7f2 100%)!important;border-color:#cfe4e4!important}
+html:not([data-cc-mode="dark"]) .shell .data-notice{background:linear-gradient(100deg,#e2f4ef,#e8f3f8 68%,#eef7f2)!important;border-color:#cfe5e1!important;color:#41616d!important}
+html:not([data-cc-mode="dark"]) .shell .data-notice b{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .shell .primary:not(.iot-red-trigger),
+html:not([data-cc-mode="dark"]) .shell .btn-primary{background:linear-gradient(110deg,#087f83,#217dab)!important;color:#fff!important;box-shadow:0 7px 18px rgba(8,127,131,.2)!important}
+html:not([data-cc-mode="dark"]) .shell .secondary{background:#f1f7f9!important;border-color:#d2e2e8!important;color:#315a6c!important}
+html:not([data-cc-mode="dark"]) .shell .secondary:hover{background:#e0f2ef!important;border-color:#b7ddd7!important;color:#075f6d!important}
+html:not([data-cc-mode="dark"]) .shell .text-button,
+html:not([data-cc-mode="dark"]) .shell .row-action{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .shell .tag{background:#edf5f8!important;color:#486b7b!important;border-color:#d7e6eb!important}
+html:not([data-cc-mode="dark"]) .shell .tag.red{background:#fff0ef!important;color:#b63f4d!important;border-color:#f1c9ca!important}
+html:not([data-cc-mode="dark"]) .shell .tag.amber{background:#fff5e1!important;color:#926014!important;border-color:#eed9a9!important}
+html:not([data-cc-mode="dark"]) .shell .tag.green{background:#e5f5eb!important;color:#176e4e!important;border-color:#c5e6d2!important}
+html:not([data-cc-mode="dark"]) .shell .tag.teal{background:#e1f3f1!important;color:#08756f!important;border-color:#c1e4df!important}
+html:not([data-cc-mode="dark"]) .shell .tag.violet,
+html:not([data-cc-mode="dark"]) .shell .chip.purple{background:#e7f2f7!important;color:#276d93!important;border-color:#c9e0eb!important}
+html:not([data-cc-mode="dark"]) .shell .table-scroll th{background:#eaf3f7!important;color:#496b7a!important;border-color:#d7e5eb!important}
+html:not([data-cc-mode="dark"]) .shell .table-scroll tbody tr:hover td{background:#eff7f8!important}
+html:not([data-cc-mode="dark"]) .shell .table-scroll tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 #0b8585!important}
+html:not([data-cc-mode="dark"]) .shell input:focus,
+html:not([data-cc-mode="dark"]) .shell select:focus,
+html:not([data-cc-mode="dark"]) .shell textarea:focus{border-color:#3caea8!important;box-shadow:0 0 0 3px rgba(11,133,133,.13)!important}
+
+/* Amber stays warnings-only; critical alerts keep the coral/red emphasis. */
+html:not([data-cc-mode="dark"]) .shell .urgent-alerts-panel{border-color:#f0c4c5!important;border-top-color:#d74d59!important;background:linear-gradient(135deg,#fff,#fff2f1)!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-taskbar{background:#123f57!important;border-color:#2b6073!important;border-top-color:#4fc9b0!important;color:#f4fbfc!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-taskbar-label{border-color:#3a6878!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-taskbar-label b{color:#fff!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-taskbar-label small{color:#c9e0e4!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-task-chip{background:#fff0ed!important;border-color:#f1ceca!important;color:#84433f!important}
+html:not([data-cc-mode="dark"]) .shell .nurse-task-chip b{color:#a43f46!important}
+html:not([data-cc-mode="dark"]) .shell .drawer,
+html:not([data-cc-mode="dark"]) .shell .modal{background:#fff!important;border-color:#d7e5eb!important;box-shadow:0 24px 60px rgba(24,66,88,.18)!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .shell .weather-journey-modal{background:linear-gradient(145deg,#fff 0%,#f8fcfc 58%,#eff9f8 100%)!important;border-color:#d5e7e7!important;box-shadow:0 28px 90px rgba(8,39,50,.3)!important;color:#17394a!important}
+html:not([data-cc-mode="dark"]) .shell .weather-journey-title{background:rgba(255,255,255,.97);border-color:#e1eeee}
+html:not([data-cc-mode="dark"]) .shell .overlay{background:rgba(16,49,66,.32)!important}
+html:not([data-cc-mode="dark"]) .shell .toast{background:#123f57!important;color:#f5fbfc!important;border-color:#45bcae!important;box-shadow:0 20px 40px -12px rgba(9,47,65,.42)!important}
+
+/* Login, IoT and assistant surfaces use the same clinical palette. */
+html:not([data-cc-mode="dark"]) .login{background:radial-gradient(850px 560px at 12% 6%,rgba(12,140,137,.16),transparent 62%),radial-gradient(850px 580px at 92% 20%,rgba(45,128,183,.14),transparent 62%),radial-gradient(760px 520px at 55% 100%,rgba(52,155,106,.1),transparent 64%),linear-gradient(145deg,#f4f8fa,#eaf3f6 60%,#f1f7f3)!important}
+html:not([data-cc-mode="dark"]) .login-card{background:rgba(255,255,255,.96)!important;border-color:#cfe0e5!important;border-top-color:#0b8784!important;box-shadow:0 28px 70px rgba(22,73,92,.15),0 3px 12px rgba(22,73,92,.05)!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .login-card h1{color:#163449!important}
+html:not([data-cc-mode="dark"]) .iot-standalone-head,
+html:not([data-cc-mode="dark"]) .iot-standalone-main .panel,
+html:not([data-cc-mode="dark"]) .iot-standalone-main .iot-device-card,
+html:not([data-cc-mode="dark"]) .iot-qr-panel{border-color:#d7e5eb!important;box-shadow:0 14px 30px -22px rgba(24,66,88,.26)!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .iot-payload-note{background:#eaf4f6!important;border-color:#d1e4e7!important;color:#31596b!important}
+html:not([data-cc-mode="dark"]) .iot-payload-note svg{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-panel,
+html:not([data-cc-mode="dark"]) .cc-copilot-panel{background:linear-gradient(145deg,#155c7c,#087f83 72%,#0b6e75)!important;border-color:#a9dcd7!important;box-shadow:0 26px 54px -30px rgba(8,93,116,.4)!important;color:#fff!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-header,
+html:not([data-cc-mode="dark"]) .cc-copilot-head,
+html:not([data-cc-mode="dark"]) .cc-copilot-form{background:transparent!important;border-color:rgba(255,255,255,.34)!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-heading strong,
+html:not([data-cc-mode="dark"]) .sarah-assistant-heading small,
+html:not([data-cc-mode="dark"]) .cc-copilot-head strong,
+html:not([data-cc-mode="dark"]) .cc-copilot-head small{color:#fff!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-header-icon,
+html:not([data-cc-mode="dark"]) .sarah-assistant-live{color:#0b7776!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-greeting,
+html:not([data-cc-mode="dark"]) .sarah-assistant-option,
+html:not([data-cc-mode="dark"]) .cc-copilot-msg,
+html:not([data-cc-mode="dark"]) .cc-copilot-prompts button{background:#edf7f8!important;border-color:#cce3e8!important;color:#174d61!important}
+html:not([data-cc-mode="dark"]) .sarah-assistant-option small{background:#d8f2e8!important;color:#176e4e!important}
+html:not([data-cc-mode="dark"]) .sarah-agent-metrics>div,
+html:not([data-cc-mode="dark"]) .sarah-agent-record,
+html:not([data-cc-mode="dark"]) .sarah-finding{background:#fff!important;border-color:#d5e6e9!important;box-shadow:0 8px 20px rgba(24,66,88,.07)!important}
+html:not([data-cc-mode="dark"]) .sarah-agent-live,
+html:not([data-cc-mode="dark"]) .sarah-analysis-kicker,
+html:not([data-cc-mode="dark"]) .sarah-findings>h3 svg{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .cc-copilot-form button{background:#61d4bd!important;color:#103e52!important}
+
+/* Patient report and anatomy module accents. */
+html:not([data-cc-mode="dark"]) .patient-anatomy-card{border-color:#d7e5eb!important;background:linear-gradient(145deg,#fff 0%,#f4f9fa 68%,#edf7f4 100%)!important;box-shadow:0 14px 30px -22px rgba(24,66,88,.22)!important;color:#163449!important}
+html:not([data-cc-mode="dark"]) .patient-anatomy-kicker,
+html:not([data-cc-mode="dark"]) .anatomy-condition-title svg{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .anatomy-figure-wrap{background:radial-gradient(ellipse at 50% 39%,#fff 0,#eef6f7 55%,#edf7f4 100%)!important;border-color:#d9e7ec!important}
+html:not([data-cc-mode="dark"]) .anatomy-condition-row:hover,
+html:not([data-cc-mode="dark"]) .anatomy-condition-row.active{border-color:#8fcac4!important;background:#eaf6f4!important;box-shadow:0 4px 12px rgba(8,127,131,.1)!important}
+html:not([data-cc-mode="dark"]) .anatomy-condition-row b,
+html:not([data-cc-mode="dark"]) .anatomy-detail b{color:#087f83!important}
+html:not([data-cc-mode="dark"]) .anatomy-detail{background:#eaf4f6!important;border-color:#d1e4e7!important}
+html:not([data-cc-mode="dark"]) .patient-clinical-report{border-color:#d7e5eb!important;color:#163449!important}
+
+/* Photographic clinical environment in the existing fixed backdrop layer. */
+html:not([data-cc-mode="dark"]) .shell .bg,
+html:not([data-cc-mode="dark"]) body:has(.command-center) .bg{
+ background:
+  linear-gradient(115deg,rgba(239,248,250,.74),rgba(238,247,249,.64) 48%,rgba(231,246,241,.70)),
+  radial-gradient(900px 560px at 92% 0%,rgba(18,173,180,.15),transparent 64%),
+  radial-gradient(840px 540px at 4% 18%,rgba(44,139,192,.12),transparent 64%),
+  url('/assets/hospital-operations-background.png') center center / cover no-repeat!important;
+ background-color:#edf5f7!important;
+}
+html:not([data-cc-mode="dark"]) .shell .bg canvas{opacity:.11!important}
+html:not([data-cc-mode="dark"]) .shell .bg-vignette{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 36%,rgba(230,241,244,.24) 100%)!important}
+
+/* Ambient cursor lighting uses the existing pointer-following background element. */
+html:not([data-cc-mode="dark"]) .shell .cursor-glow{
+ background:radial-gradient(circle at 46% 45%,rgba(65,219,193,.24) 0,rgba(76,191,205,.15) 28%,rgba(74,170,143,.09) 48%,transparent 72%)!important;
+ opacity:.86;transition:transform .34s cubic-bezier(.18,.72,.24,1)!important;will-change:transform;
+}
+html:not([data-cc-mode="dark"]) .shell .bg::before{
+ content:"";position:absolute;inset:-12%;pointer-events:none;opacity:.42;
+ background:radial-gradient(ellipse at 25% 35%,rgba(73,204,177,.15),transparent 42%),radial-gradient(ellipse at 76% 62%,rgba(85,178,212,.13),transparent 46%);
+ animation:ccAmbientDrift 26s ease-in-out infinite alternate;
+}
+@keyframes ccAmbientDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.025)}}
+
+/* Small hover lifts preserve card geometry and make existing surfaces feel responsive. */
+html:not([data-cc-mode="dark"]) .shell .kpi-card,
+html:not([data-cc-mode="dark"]) .shell .telemetry-card,
+html:not([data-cc-mode="dark"]) .shell .facility-row,
+html:not([data-cc-mode="dark"]) .shell .workflow-alert,
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div,
+html:not([data-cc-mode="dark"]) .shell .patient-team-card,
+html:not([data-cc-mode="dark"]) .shell .patient-team-member,
+html:not([data-cc-mode="dark"]) .shell .h6-candidate,
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-record,
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-metrics>div,
+html:not([data-cc-mode="dark"]) .shell .sarah-finding,
+html:not([data-cc-mode="dark"]) .shell .automation-event,
+html:not([data-cc-mode="dark"]) .shell .scenario-row{
+ transition:transform .24s cubic-bezier(.2,.75,.25,1),background-color .28s ease,background-image .28s ease,border-color .25s ease,box-shadow .28s ease!important;
+}
+html:not([data-cc-mode="dark"]) .shell .kpi-card:hover,
+html:not([data-cc-mode="dark"]) .shell .telemetry-card:hover,
+html:not([data-cc-mode="dark"]) .shell .facility-row:hover,
+html:not([data-cc-mode="dark"]) .shell .workflow-alert:hover,
+html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div:hover,
+html:not([data-cc-mode="dark"]) .shell .patient-team-card:hover,
+html:not([data-cc-mode="dark"]) .shell .patient-team-member:hover,
+html:not([data-cc-mode="dark"]) .shell .h6-candidate:hover,
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-record:hover,
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-metrics>div:hover,
+html:not([data-cc-mode="dark"]) .shell .sarah-finding:hover,
+html:not([data-cc-mode="dark"]) .shell .automation-event:hover,
+html:not([data-cc-mode="dark"]) .shell .scenario-row:hover{
+ transform:translateY(-3px);
+ background:linear-gradient(145deg,#fff 0%,#f8fdfb 58%,#edf9f5 100%)!important;
+ border-color:#a9d9d1!important;box-shadow:0 14px 28px rgba(16,112,105,.12),0 2px 8px rgba(31,86,110,.045)!important;
+}
+html:not([data-cc-mode="dark"]) .shell .kpi-card:focus-within,
+html:not([data-cc-mode="dark"]) .shell .workflow-alert:focus-within,
+html:not([data-cc-mode="dark"]) .shell .h6-candidate:focus-within,
+html:not([data-cc-mode="dark"]) .shell .patient-team-card:focus-within{
+ border-color:#65bdb2!important;box-shadow:0 0 0 3px rgba(11,133,133,.11),0 10px 24px rgba(16,112,105,.09)!important;
+}
+html:not([data-cc-mode="dark"]) .shell .kpi-card:active,
+html:not([data-cc-mode="dark"]) .shell .facility-row:active,
+html:not([data-cc-mode="dark"]) .shell .workflow-alert:active,
+html:not([data-cc-mode="dark"]) .shell .scenario-row:active{transform:translateY(-1px)}
+html:not([data-cc-mode="dark"]) .shell :focus-visible{outline-color:#168f91!important;outline-offset:3px}
+
+/* Sidebar selection and hover respond with a calm aqua glow. */
+html:not([data-cc-mode="dark"]) .shell .nav,
+html:not([data-cc-mode="dark"]) .shell .nav svg{transition:color .2s ease,background-color .24s ease,transform .24s ease,filter .24s ease!important}
+html:not([data-cc-mode="dark"]) .shell .nav:hover{color:#c7fff0!important;background:rgba(72,211,184,.14)!important}
+html:not([data-cc-mode="dark"]) .shell .nav:hover svg{color:#7ce4cb!important;filter:drop-shadow(0 0 5px rgba(101,235,208,.35))}
+html:not([data-cc-mode="dark"]) .shell .nav-pill{animation:ccNavGlow 3.4s ease-in-out infinite alternate}
+@keyframes ccNavGlow{from{box-shadow:0 6px 16px rgba(3,39,57,.14),inset 0 1px 0 rgba(255,255,255,.58)}to{box-shadow:0 8px 22px rgba(43,177,153,.22),inset 0 1px 0 rgba(255,255,255,.82)}}
+
+/* Agent surfaces get a quiet active edge and breathing availability indicators. */
+html:not([data-cc-mode="dark"]) .shell .sarah-assistant-panel,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-panel{box-shadow:0 24px 58px rgba(9,84,98,.25),0 0 0 1px rgba(100,219,199,.13)!important;transition:box-shadow .28s ease,filter .28s ease!important}
+html:not([data-cc-mode="dark"]) .shell .sarah-assistant-panel:hover,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-panel:hover{box-shadow:0 28px 64px rgba(9,84,98,.29),0 0 0 1px rgba(118,232,207,.24)!important}
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-live,
+html:not([data-cc-mode="dark"]) .shell .automation-live{color:#087b68!important;text-shadow:0 0 14px rgba(63,194,154,.12)}
+html:not([data-cc-mode="dark"]) .shell .sarah-agent-live svg{animation:ccAgentIconBreathe 2.8s ease-in-out infinite}
+html:not([data-cc-mode="dark"]) .shell .live.is-connected i,
+html:not([data-cc-mode="dark"]) .shell .automation-live i,
+html:not([data-cc-mode="dark"]) .shell .iot-connection.online i{animation:ccAgentPulse 2.5s ease-out infinite!important}
+html:not([data-cc-mode="dark"]) .shell .h6-candidate{background:linear-gradient(145deg,#fff 0%,#f5fbfc 100%)!important}
+html:not([data-cc-mode="dark"]) .shell .h6-candidate:hover{background:linear-gradient(145deg,#fff 0%,#eff9f7 100%)!important}
+html:not([data-cc-mode="dark"]) .shell .h6-rank{box-shadow:0 0 0 3px rgba(38,163,143,.08)}
+@keyframes ccAgentPulse{0%{box-shadow:0 0 0 0 rgba(37,169,119,.32)}70%,100%{box-shadow:0 0 0 7px rgba(37,169,119,0)}}
+@keyframes ccAgentIconBreathe{0%,100%{opacity:.78}50%{opacity:1;filter:drop-shadow(0 0 4px rgba(80,225,186,.5))}}
+
+/* Buttons glide through the existing blue-aqua gradient and settle on press. */
+html:not([data-cc-mode="dark"]) .shell .primary:not(.iot-red-trigger),
+html:not([data-cc-mode="dark"]) .shell .btn-primary,
+html:not([data-cc-mode="dark"]) .shell .h6-approve,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-form button{
+ background-image:linear-gradient(110deg,#0b8585 0%,#1688ae 52%,#18845f 100%)!important;
+ background-size:180% 100%!important;background-position:0% 50%!important;
+ transition:transform .18s ease,box-shadow .22s ease,background-position .35s ease,filter .2s ease!important;
+}
+html:not([data-cc-mode="dark"]) .shell .primary:not(.iot-red-trigger):hover,
+html:not([data-cc-mode="dark"]) .shell .btn-primary:hover,
+html:not([data-cc-mode="dark"]) .shell .h6-approve:hover,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-form button:hover{background-position:100% 50%!important;box-shadow:0 10px 24px rgba(13,132,116,.23)!important;filter:saturate(1.04)}
+html:not([data-cc-mode="dark"]) .shell .primary:not(.iot-red-trigger):active,
+html:not([data-cc-mode="dark"]) .shell .btn-primary:active,
+html:not([data-cc-mode="dark"]) .shell .h6-actions button:active,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-form button:active{transform:translateY(1px) scale(.985)}
+html:not([data-cc-mode="dark"]) .shell .secondary,
+html:not([data-cc-mode="dark"]) .shell .icon-button,
+html:not([data-cc-mode="dark"]) .shell .sarah-assistant-option,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-prompts button{transition:transform .2s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease,color .2s ease!important}
+html:not([data-cc-mode="dark"]) .shell .secondary:hover,
+html:not([data-cc-mode="dark"]) .shell .icon-button:hover,
+html:not([data-cc-mode="dark"]) .shell .sarah-assistant-option:hover,
+html:not([data-cc-mode="dark"]) .shell .cc-copilot-prompts button:hover{box-shadow:0 7px 18px rgba(15,123,114,.13)!important}
+
+@media(hover:none){
+ html:not([data-cc-mode="dark"]) .shell .kpi-card:hover,
+ html:not([data-cc-mode="dark"]) .shell .workflow-alert:hover,
+ html:not([data-cc-mode="dark"]) .shell .scenario-row:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-cc-mode="dark"]) .shell .bg::before,
+ html:not([data-cc-mode="dark"]) .shell .nav-pill,
+ html:not([data-cc-mode="dark"]) .shell .sarah-agent-live svg,
+ html:not([data-cc-mode="dark"]) .shell .live.is-connected i,
+ html:not([data-cc-mode="dark"]) .shell .automation-live i,
+ html:not([data-cc-mode="dark"]) .shell .iot-connection.online i{animation:none!important}
+ html:not([data-cc-mode="dark"]) .shell .cursor-glow,
+ html:not([data-cc-mode="dark"]) .shell .kpi-card,
+ html:not([data-cc-mode="dark"]) .shell .telemetry-card,
+ html:not([data-cc-mode="dark"]) .shell .facility-row,
+ html:not([data-cc-mode="dark"]) .shell .workflow-alert,
+ html:not([data-cc-mode="dark"]) .shell .workflow-kpis>div,
+ html:not([data-cc-mode="dark"]) .shell .patient-team-card,
+ html:not([data-cc-mode="dark"]) .shell .patient-team-member,
+ html:not([data-cc-mode="dark"]) .shell .h6-candidate,
+ html:not([data-cc-mode="dark"]) .shell .sarah-agent-record,
+ html:not([data-cc-mode="dark"]) .shell .sarah-agent-metrics>div,
+ html:not([data-cc-mode="dark"]) .shell .sarah-finding,
+ html:not([data-cc-mode="dark"]) .shell .automation-event,
+ html:not([data-cc-mode="dark"]) .shell .scenario-row,
+ html:not([data-cc-mode="dark"]) .shell .primary,
+ html:not([data-cc-mode="dark"]) .shell .secondary,
+ html:not([data-cc-mode="dark"]) .shell .icon-button{transition:none!important}
+}

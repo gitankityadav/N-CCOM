@@ -1,0 +1,14 @@
+.patient-clinical-report{margin:0 0 16px;padding:16px;border:1px solid #e2dfec;border-radius:20px;background:#fff;box-shadow:0 10px 26px -22px rgba(30,41,59,.28);color:#14213d}
+.patient-clinical-report-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.patient-clinical-report-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid #cfe7e5;border-radius:11px;background:#effaf8;color:#0e8b82}
+.patient-clinical-report-head span{display:block;color:#0e8b82;font:800 8px/1.3 'Inter',sans-serif;letter-spacing:.12em}
+.patient-clinical-report-head h3{margin:3px 0;color:#14213d;font:700 15px/1.2 'Space Grotesk','Inter',sans-serif}
+.patient-clinical-report-head p{margin:0;color:#64748b;font:400 9px/1.4 'Inter',sans-serif}
+.patient-clinical-report-mark{margin-left:auto;color:#94a3b8}
+.patient-clinical-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.patient-clinical-report-grid>div{min-width:0;padding:9px 10px;border:1px solid #eceaf1;border-radius:11px;background:#fcfcfd}
+.patient-clinical-report-grid dt{margin:0 0 4px;color:#718096;font:600 8px/1.3 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.045em}
+.patient-clinical-report-grid dd{margin:0;color:#26364d;font:600 10px/1.45 'Inter',sans-serif;overflow-wrap:anywhere}
+.patient-clinical-report-grid .report-field-wide{grid-column:1/-1}
+.patient-clinical-report-source{margin:9px 0 0;color:#738197;font:400 8px/1.4 'Inter',sans-serif}
+@media(max-width:560px){.patient-clinical-report{padding:13px}.patient-clinical-report-grid{grid-template-columns:minmax(0,1fr)}.patient-clinical-report-grid .report-field-wide{grid-column:auto}}

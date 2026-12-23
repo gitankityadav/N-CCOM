@@ -1,0 +1,812 @@
+{
+  "_comment": "Single source of truth for Care Compass role permissions. Read by backend/app/permissions.py (enforcement) and by the React app (UI affordances). Roles not listed in a section are denied. Nurse assignment fields are H6-controlled and must never appear in table_update.",
+  "h6_controlled_fields": {
+    "patients": [
+      "assigned_nurse_id"
+    ],
+    "nurses": [
+      "current_patient_load"
+    ],
+    "nurse_patient_assignment": [
+      "*"
+    ]
+  },
+  "table_read": {
+    "Head Nurse": [
+      "hospitals",
+      "patients",
+      "nurses",
+      "resilience_alerts",
+      "therapy_episodes",
+      "therapy_sessions",
+      "nurse_patient_assignment",
+      "intervention_cases",
+      "risk_register"
+    ],
+    "Nurse": [
+      "hospitals",
+      "patients",
+      "nurses",
+      "resilience_alerts",
+      "therapy_episodes",
+      "therapy_sessions",
+      "nurse_patient_assignment",
+      "intervention_cases",
+      "risk_register"
+    ],
+    "Logistics Manager": [
+      "hospitals",
+      "logistics_shipments",
+      "resilience_alerts",
+      "distribution_centers",
+      "suppliers",
+      "inventory",
+      "patient_supply_plan",
+      "shipment_patient_allocation",
+      "shipment_events"
+    ],
+    "IoT Device Operator": [
+      "hospitals",
+      "patients",
+      "nurses",
+      "medical_devices",
+      "device_patient_assignment"
+    ],
+    "Technician": [
+      "hospitals",
+      "medical_devices",
+      "device_alarms",
+      "service_tickets",
+      "work_orders",
+      "technician_master",
+      "ticket_status_history",
+      "recall_cases",
+      "firmware_campaigns",
+      "firmware_execution",
+      "resilience_alerts"
+    ],
+    "Doctor": [
+      "hospitals",
+      "patients",
+      "nurses",
+      "therapy_episodes",
+      "therapy_sessions",
+      "nurse_patient_assignment",
+      "device_patient_assignment",
+      "medical_devices",
+      "device_alarms",
+      "intervention_cases",
+      "risk_register",
+      "resilience_alerts"
+    ],
+    "Clinical Dispatcher": [
+      "hospitals",
+      "patients",
+      "nurses",
+      "medical_devices",
+      "logistics_shipments",
+      "resilience_alerts",
+      "distribution_centers",
+      "suppliers",
+      "inventory",
+      "therapy_episodes",
+      "therapy_sessions",
+      "nurse_patient_assignment",
+      "device_patient_assignment",
+      "patient_supply_plan",
+      "shipment_patient_allocation",
+      "shipment_events",
+      "technician_master",
+      "device_alarms",
+      "service_tickets",
+      "work_orders",
+      "intervention_cases",
+      "recall_cases",
+      "firmware_campaigns",
+      "firmware_execution",
+      "ticket_status_history",
+      "risk_register"
+    ],
+    "Administrator": [
+      "*"
+    ],
+    "Auditor": [
+      "*"
+    ],
+    "Patient Care Coordinator": [
+      "hospitals"
+    ],
+    "Healthcare Command Lead": [
+      "hospitals",
+      "distribution_centers",
+      "suppliers",
+      "inventory",
+      "logistics_shipments",
+      "resilience_alerts",
+      "firmware_campaigns"
+    ],
+    "Biomedical Engineer Manager": [
+      "hospitals",
+      "technician_master",
+      "firmware_campaigns"
+    ],
+    "Vendor Service Manager": [
+      "hospitals",
+      "technician_master",
+      "firmware_campaigns",
+      "firmware_execution"
+    ]
+  },
+  "table_update": {
+    "Head Nurse": {
+      "patients": [
+        "discharge_status"
+      ],
+      "nurses": [
+        "employment_status"
+      ],
+      "risk_register": [
+        "status"
+      ],
+      "intervention_cases": [
+        "status"
+      ],
+      "therapy_sessions": [
+        "session_status",
+        "scheduled_datetime_utc"
+      ]
+    },
+    "Nurse": {
+      "patients": [
+        "discharge_status"
+      ],
+      "risk_register": [
+        "status"
+      ],
+      "intervention_cases": [
+        "status"
+      ],
+      "therapy_sessions": [
+        "session_status",
+        "scheduled_datetime_utc"
+      ]
+    },
+    "Logistics Manager": {
+      "logistics_shipments": [
+        "shipment_status",
+        "distribution_center_id",
+        "estimated_delivery_utc",
+        "actual_delivery_utc"
+      ],
+      "inventory": [
+        "on_hand_qty",
+        "reserved_qty",
+        "available_qty"
+      ],
+      "resilience_alerts": [
+        "alert_status",
+        "response_action",
+        "end_datetime_utc"
+      ]
+    },
+    "Technician": {
+      "medical_devices": [
+        "operational_status"
+      ],
+      "service_tickets": [
+        "status",
+        "assigned_technician_id"
+      ],
+      "work_orders": [
+        "status",
+        "outcome",
+        "completion_date_utc"
+      ],
+      "resilience_alerts": [
+        "alert_status",
+        "response_action",
+        "end_datetime_utc"
+      ]
+    },
+    "Doctor": {
+      "risk_register": [
+        "status"
+      ],
+      "intervention_cases": [
+        "status"
+      ],
+      "therapy_sessions": [
+        "session_status",
+        "scheduled_datetime_utc"
+      ],
+      "resilience_alerts": [
+        "alert_status",
+        "response_action",
+        "end_datetime_utc"
+      ]
+    },
+    "Clinical Dispatcher": {
+      "resilience_alerts": [
+        "alert_status",
+        "response_action",
+        "end_datetime_utc"
+      ]
+    },
+    "Administrator": {
+      "patients": [
+        "discharge_status"
+      ],
+      "nurses": [
+        "employment_status"
+      ],
+      "medical_devices": [
+        "operational_status"
+      ],
+      "logistics_shipments": [
+        "shipment_status",
+        "distribution_center_id",
+        "estimated_delivery_utc",
+        "actual_delivery_utc"
+      ],
+      "resilience_alerts": [
+        "alert_status",
+        "response_action",
+        "end_datetime_utc"
+      ],
+      "service_tickets": [
+        "status",
+        "assigned_technician_id"
+      ],
+      "work_orders": [
+        "status",
+        "outcome",
+        "completion_date_utc"
+      ],
+      "therapy_sessions": [
+        "session_status",
+        "scheduled_datetime_utc"
+      ],
+      "intervention_cases": [
+        "status"
+      ],
+      "inventory": [
+        "on_hand_qty",
+        "reserved_qty",
+        "available_qty"
+      ],
+      "risk_register": [
+        "status"
+      ]
+    }
+  },
+  "table_create": {
+    "Logistics Manager": [
+      "resilience_alerts",
+      "shipment_events"
+    ],
+    "Technician": [
+      "resilience_alerts",
+      "work_orders",
+      "ticket_status_history"
+    ],
+    "Doctor": [
+      "resilience_alerts",
+      "risk_register",
+      "intervention_cases"
+    ],
+    "Clinical Dispatcher": [
+      "resilience_alerts"
+    ],
+    "Administrator": [
+      "resilience_alerts",
+      "shipment_events",
+      "intervention_cases",
+      "risk_register",
+      "work_orders",
+      "ticket_status_history"
+    ]
+  },
+  "capabilities": {
+    "h1_assess": [
+      "Head Nurse",
+      "Nurse",
+      "Doctor",
+      "Patient Care Coordinator"
+    ],
+    "h1_review": [
+      "Head Nurse",
+      "Nurse",
+      "Doctor"
+    ],
+    "logistics_transition": [
+      "Logistics Manager",
+      "Administrator"
+    ],
+    "automation_read": [
+      "Nurse",
+      "Logistics Manager",
+      "Technician",
+      "Doctor",
+      "Clinical Dispatcher",
+      "Administrator",
+      "Auditor"
+    ],
+    "automation_write": [
+      "Nurse",
+      "Logistics Manager",
+      "Technician",
+      "Clinical Dispatcher",
+      "Administrator"
+    ],
+    "scenario_view": [
+      "Logistics Manager",
+      "Technician",
+      "Doctor",
+      "Clinical Dispatcher",
+      "Administrator",
+      "Auditor",
+      "Healthcare Command Lead",
+      "Biomedical Engineer Manager",
+      "Vendor Service Manager"
+    ],
+    "command_center": [
+      "Patient Care Coordinator",
+      "Nurse",
+      "Healthcare Command Lead",
+      "Biomedical Engineer Manager",
+      "Vendor Service Manager",
+      "Logistics Manager",
+      "Head Nurse",
+      "Administrator"
+    ],
+    "admin_console": [
+      "Administrator"
+    ],
+    "see_patient_names": [
+      "Patient Care Coordinator",
+      "Nurse",
+      "Head Nurse"
+    ],
+    "demo_window_refresh": [
+      "Administrator"
+    ]
+  },
+  "scenario_execute": {
+    "SCN1": [
+      "Logistics Manager",
+      "Clinical Dispatcher",
+      "Administrator",
+      "Healthcare Command Lead"
+    ],
+    "SCN2": [
+      "Administrator"
+    ],
+    "SCN3": [
+      "Technician",
+      "Administrator",
+      "Biomedical Engineer Manager"
+    ],
+    "SCN4": [
+      "Administrator",
+      "Biomedical Engineer Manager"
+    ],
+    "SCN5": [
+      "Technician",
+      "Administrator",
+      "Vendor Service Manager"
+    ]
+  },
+  "personas": {
+    "Patient Care Coordinator": {
+      "id": "coordinator",
+      "label": "Patient Care Coordinator",
+      "home": "coordination",
+      "scope": "hospital"
+    },
+    "Nurse": {
+      "id": "nurse",
+      "label": "Clinical Care Nurse",
+      "home": "my-shift",
+      "scope": "own_patients"
+    },
+    "Healthcare Command Lead": {
+      "id": "command",
+      "label": "Healthcare Command Lead",
+      "home": "network",
+      "scope": "network"
+    },
+    "Biomedical Engineer Manager": {
+      "id": "biomed",
+      "label": "Hospital Biomedical Engineer Manager",
+      "home": "asset-health",
+      "scope": "hospital"
+    },
+    "Vendor Service Manager": {
+      "id": "vendor",
+      "label": "MedTech Vendor Service Manager",
+      "home": "service",
+      "scope": "network"
+    },
+    "Logistics Manager": {
+      "id": "logistics",
+      "label": "Logistics & Supply Chain Manager",
+      "home": "supply",
+      "scope": "network"
+    },
+    "Head Nurse": {
+      "id": "headnurse",
+      "label": "Head Nurse",
+      "home": "command-center",
+      "scope": "hospital"
+    },
+    "Administrator": {
+      "id": "admin",
+      "label": "Administrator",
+      "home": "admin",
+      "scope": "network"
+    }
+  },
+  "screens": {
+    "Patient Care Coordinator": [
+      "coordination",
+      "visits",
+      "care-plans",
+      "field-phone",
+      "care-gaps",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Nurse": [
+      "my-shift",
+      "patients",
+      "tracker",
+      "handover",
+      "ar",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Healthcare Command Lead": [
+      "network",
+      "missions",
+      "escalations",
+      "care-gaps",
+      "device-gaps",
+      "procurement",
+      "analytics",
+      "scenarios",
+      "whatif",
+      "compliance",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Biomedical Engineer Manager": [
+      "asset-health",
+      "missions",
+      "device-gaps",
+      "work-orders",
+      "procurement",
+      "tracker",
+      "forecast",
+      "scenarios",
+      "compliance",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Vendor Service Manager": [
+      "service",
+      "missions",
+      "device-gaps",
+      "work-orders",
+      "scenarios",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Logistics Manager": [
+      "supply",
+      "shipments",
+      "missions",
+      "procurement",
+      "device-gaps",
+      "forecast",
+      "whatif",
+      "scenarios",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Head Nurse": [
+      "command-center",
+      "operations",
+      "missions",
+      "tracker",
+      "care-gaps",
+      "patients",
+      "workforce",
+      "care-plans",
+      "analytics",
+      "handover",
+      "whatif",
+      "forecast",
+      "ar",
+      "workflows",
+      "audit",
+      "ask",
+      "swarm",
+      "twin3d",
+      "weather",
+      "gis",
+      "atlas"
+    ],
+    "Administrator": [
+      "admin",
+      "users",
+      "agent-runs",
+      "security",
+      "scenarios",
+      "compliance",
+      "workflows",
+      "audit",
+      "atlas",
+      "swarm",
+      "gis",
+      "weather"
+    ]
+  },
+  "agents": {
+    "Patient Care Coordinator": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "C1",
+      "C4",
+      "S1",
+      "S4",
+      "S6",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Nurse": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "C4",
+      "S6",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Healthcare Command Lead": [
+      "C1",
+      "C2",
+      "C3",
+      "C6",
+      "S1",
+      "S2",
+      "S4",
+      "S6",
+      "M3",
+      "M6",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Biomedical Engineer Manager": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "S1",
+      "S6",
+      "C1",
+      "C4",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Vendor Service Manager": [
+      "M1",
+      "M3",
+      "M5",
+      "M6",
+      "S1",
+      "S6",
+      "C4",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Logistics Manager": [
+      "S1",
+      "S2",
+      "S4",
+      "S6",
+      "C1",
+      "C4",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Head Nurse": [
+      "C1",
+      "C2",
+      "C4",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "S4",
+      "S6",
+      "M2",
+      "C5",
+      "S3",
+      "S5"
+    ],
+    "Administrator": [
+      "C2",
+      "C3",
+      "C6",
+      "S1",
+      "C5",
+      "S3",
+      "S5"
+    ]
+  },
+  "workflow_start": {
+    "DEVICE_FAILURE": [
+      "Biomedical Engineer Manager",
+      "Nurse",
+      "Head Nurse"
+    ],
+    "WEATHER_DISRUPTION": [
+      "Logistics Manager",
+      "Healthcare Command Lead",
+      "Patient Care Coordinator"
+    ],
+    "MISSED_THERAPY": [
+      "Patient Care Coordinator",
+      "Head Nurse"
+    ],
+    "DEVICE_RECALL": [
+      "Biomedical Engineer Manager",
+      "Vendor Service Manager"
+    ],
+    "EQUIPMENT_REQUEST": [
+      "Nurse",
+      "Head Nurse",
+      "Patient Care Coordinator"
+    ]
+  },
+  "approval_gates": {
+    "biomed_device_plan": [
+      "Biomedical Engineer Manager"
+    ],
+    "biomed_recall_plan": [
+      "Biomedical Engineer Manager"
+    ],
+    "nurse_bedside": [
+      "Nurse",
+      "Head Nurse"
+    ],
+    "logistics_reroute": [
+      "Logistics Manager"
+    ],
+    "coordinator_visits": [
+      "Patient Care Coordinator"
+    ],
+    "coordinator_therapy": [
+      "Patient Care Coordinator"
+    ],
+    "head_nurse_assignment": [
+      "Head Nurse"
+    ],
+    "equipment_allocation": [
+      "Head Nurse",
+      "Biomedical Engineer Manager"
+    ],
+    "requisition_need": [
+      "Logistics Manager",
+      "Biomedical Engineer Manager"
+    ],
+    "requisition_order": [
+      "Logistics Manager",
+      "Healthcare Command Lead"
+    ]
+  },
+  "actions": {
+    "work_order_schedule": [
+      "Vendor Service Manager",
+      "Biomedical Engineer Manager"
+    ],
+    "work_order_progress": [
+      "Vendor Service Manager",
+      "Biomedical Engineer Manager"
+    ],
+    "work_order_verify": [
+      "Biomedical Engineer Manager"
+    ],
+    "work_order_create": [
+      "Biomedical Engineer Manager"
+    ],
+    "gap_policy": [
+      "Head Nurse",
+      "Patient Care Coordinator",
+      "Biomedical Engineer Manager",
+      "Healthcare Command Lead"
+    ],
+    "visit_update": [
+      "Patient Care Coordinator",
+      "Nurse",
+      "Head Nurse"
+    ],
+    "handover_write": [
+      "Nurse",
+      "Head Nurse"
+    ],
+    "care_plan_update": [
+      "Patient Care Coordinator",
+      "Head Nurse"
+    ],
+    "requisition_scan": [
+      "Logistics Manager",
+      "Biomedical Engineer Manager"
+    ],
+    "requisition_receive": [
+      "Logistics Manager"
+    ],
+    "shipment_update": [
+      "Logistics Manager"
+    ],
+    "risk_accept": [
+      "Healthcare Command Lead"
+    ],
+    "preposition": [
+      "Logistics Manager",
+      "Biomedical Engineer Manager"
+    ]
+  }
+}

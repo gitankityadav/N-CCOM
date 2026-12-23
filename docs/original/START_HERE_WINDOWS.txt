@@ -1,0 +1,23 @@
+CARE COMPASS - WINDOWS QUICK START
+
+1. Open this repository root in VS Code and use a PowerShell terminal.
+2. If the root .env does not exist, run:
+   Copy-Item .env.example .env
+3. Edit the root .env. Replace DB_PASSWORD and CARECOMPASS_SESSION_SECRET.
+   All app, database and script settings live in this file.
+4. Install dependencies:
+   npm install
+   npm --prefix server install
+5. Create or start the isolated local database and run the app:
+   npm run local
+6. Stop or inspect services from another terminal:
+   npm run local:stop
+   npm run local:check
+
+The initial database setup applies the schema and loads the synthetic workbook once. Routine startup preserves the existing database. It does not connect to a remote/shared database.
+
+To change the API or frontend ports, edit BACKEND_PORT or FRONTEND_PORT in the root .env. VITE_API_URL follows the configured backend when blank. CORS includes the configured frontend origin automatically. Changing DB_PORT also requires the PostgreSQL server to listen on that port; see LOCAL_START_GUIDE.md.
+
+For the optional Node API service, use npm run api:dev. Its NODE_HOST and NODE_PORT are configured in the same root .env.
+
+Use fictional synthetic data only. Do not commit .env or put secrets in VITE_* values.
