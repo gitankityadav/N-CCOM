@@ -1,0 +1,14 @@
+# Never send secrets, local data or build output to a container build.
+.env
+.env.*
+!.env.example
+.local/
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+dist/
+*.log
+.git/
+tests/e2e/shots/
+docs/

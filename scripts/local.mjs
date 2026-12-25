@@ -192,7 +192,7 @@ async function startPostgres(bin, c) {
 
 function createDatabase(bin, c, name) {
   const admin = { user: ADMIN, password: adminPassword(), db: 'postgres' }
-  if (!admin.password) fail('The database exists but its administrator password file is missing. See docs/TROUBLESHOOTING.md.')
+  if (!admin.password) fail('The database exists but its administrator password file is missing. See TROUBLESHOOTING.md.')
   const pw = c.DB_PASSWORD.replaceAll("'", "''")
   sql(bin, c, { ...admin, text: `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='${c.DB_USER}') THEN CREATE ROLE ${c.DB_USER} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE; END IF; END $$;\nALTER ROLE ${c.DB_USER} PASSWORD '${pw}';` })
   if (!sql(bin, c, { ...admin, text: `SELECT 1 FROM pg_database WHERE datname='${name}'` }).stdout.trim()) sql(bin, c, { ...admin, text: `CREATE DATABASE ${name} OWNER ${c.DB_USER}` })
@@ -228,9 +228,9 @@ function report(d, line) {
   line('Database schema', d.database.operational, d.database.operational ? `${d.database.migrations_applied} migrations applied` : `pending: ${(d.database.migrations_pending || []).join(', ') || 'unknown'}`)
   line('Agent orchestration', d.orchestrator.operational, `${d.orchestrator.workflows} workflows, ${d.agents.total} agents (${d.agents.hybrid} rules + Gemini, ${d.agents.deterministic} rules only by design)`)
   const g = d.gemini
-  if (!g.configured) say(`INFO  Gemini: not configured, so agents return rule-based results and say so. Missing: ${g.missing.join(', ')}. See docs/GEMINI_VERTEX_AI_SETUP.md`)
+  if (!g.configured) say(`INFO  Gemini: not configured, so agents return rule-based results and say so. Missing: ${g.missing.join(', ')}. See AI_PROVIDER_CONFIGURATION.md`)
   else if (g.reachable === undefined) say(`INFO  Gemini: configured (${g.provider}, ${g.model}${g.light_model && g.light_model !== g.model ? `, light ${g.light_model}` : ''}); not tested. Add "-- --gemini" to send one test request.`)
-  else line('Gemini', g.reachable, g.reachable ? `answered in ${g.latency_ms} ms (${g.model})` : `configured but not reachable: ${g.error_code}`)
+  else line('Gemini', g.reachable, g.reachable ? `answered in ${g.latency_ms} ms (${g.provider}, ${g.model})` : `${g.provider} configured but not reachable: ${g.error_code}`)
   const w = d.weather
   if (w.provider === 'disabled') say('INFO  Weather: disabled in .env; demonstration presets only')
   else line('Weather (Open-Meteo)', w.check === 'ok', w.check === 'ok' ? `reachable, ${w.hours} forecast hours, time zone ${w.timezone}` : w.message || w.state)

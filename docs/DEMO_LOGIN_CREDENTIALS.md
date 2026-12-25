@@ -115,7 +115,7 @@ From the project folder, after the first `npm run local`:
 backend\.venv\Scripts\python.exe backend\scripts\provision_accounts.py --rotate
 ```
 
-The command stores only hashes and writes the new passwords once to `.local/auth/NEW_PASSWORDS.txt`. Save them, then delete that file. Restart the application afterwards. The administrator can also reset one account in **Users & roles**. After a rotation, the table above is out of date.
+The command stores only hashes and writes the new passwords to `.local/auth/DEMO_PASSWORDS.md` on this computer (git-ignored). Restart the application afterwards. The administrator can also reset one account in **Users & roles**. After a rotation, the table above is out of date.
 
 ## Safeguards
 

@@ -221,7 +221,7 @@ def explain_recommendations(body: H6ExplainBody, request: Request, response: Res
         if not settings.carecompass_enable_gemini or not settings.gemini_provider_configured:
             provider = "Vertex AI" if settings.google_genai_use_vertexai else "Gemini Developer API"
             requirement = (
-                "project, location and runtime credentials"
+                "VERTEX_API_KEY (express mode) or project, location and runtime credentials"
                 if settings.google_genai_use_vertexai else "a server-side GEMINI_API_KEY"
             )
             raise HTTPException(status_code=503, detail={"error": f"{provider} is not ready. Verify {requirement} and GEMINI_MODEL."})
@@ -297,7 +297,7 @@ def explain_recommendations(body: H6ExplainBody, request: Request, response: Res
         "limitations": ranking["limitations"],
     }
     from app.gemini_provider import (
-        GeminiProviderError, GeminiRateLimited, GeminiTimedOut, generate_with_tools,
+        GeminiProviderError, GeminiRateLimited, GeminiTimedOut, generate_with_tools, provider_api_key,
     )
     evidence_json = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"), default=str)
     instruction = (
@@ -319,7 +319,7 @@ def explain_recommendations(body: H6ExplainBody, request: Request, response: Res
     try:
         answer, _ = generate_with_tools(
             use_vertexai=settings.google_genai_use_vertexai,
-            api_key=settings.gemini_api_key.strip(),
+            api_key=provider_api_key(settings),
             project=settings.google_cloud_project.strip(),
             location=settings.google_cloud_location.strip(),
             model=settings.gemini_model.strip(),

@@ -98,13 +98,14 @@ export function Kpis({ items, icons = [] }) {
   })}</div>
 }
 
-const COLOR = { teal: '#0f9f8f', blue: '#2f6fe4', red: '#d64545', orange: '#e08a1e', amber: '#e08a1e', navy: '#24386b', grey: '#93a1b8', violet: '#7a5bd0', purple: '#7a5bd0', green: '#0f9f8f' }
+/** Chart colours come from the theme tokens (--c-*) in command.css. */
+const COLOR = { teal: 'var(--c-teal)', blue: 'var(--c-blue)', red: 'var(--c-red)', orange: 'var(--c-amber)', amber: 'var(--c-amber)', navy: 'var(--c-navy)', grey: 'var(--c-grey)', violet: 'var(--c-violet)', purple: 'var(--c-violet)', green: 'var(--c-teal)' }
 export function Donut({ center, unit, parts }) {
   const total = parts.reduce((s, p) => s + p.value, 0)
   let at = 0
   return <div className="donut"><svg viewBox="0 0 120 120" role="img" aria-label={parts.map(p => `${p.label} ${p.value}`).join(', ')}>
-    <circle cx="60" cy="60" r="46" fill="none" stroke="#e8edf5" strokeWidth="14" />
-    {total > 0 && parts.filter(p => p.value).map(p => { const len = p.value / total * 289.03, el = <circle key={p.label} cx="60" cy="60" r="46" fill="none" stroke={COLOR[p.tone]} strokeWidth="14" strokeDasharray={`${Math.max(1, len - 2)} 289.03`} strokeDashoffset={-at} transform="rotate(-90 60 60)" />; at += len; return el })}
+    <circle cx="60" cy="60" r="46" fill="none" style={{ stroke: 'var(--track)' }} strokeWidth="14" />
+    {total > 0 && parts.filter(p => p.value).map(p => { const len = p.value / total * 289.03, el = <circle key={p.label} cx="60" cy="60" r="46" fill="none" style={{ stroke: COLOR[p.tone] }} strokeWidth="14" strokeDasharray={`${Math.max(1, len - 2)} 289.03`} strokeDashoffset={-at} transform="rotate(-90 60 60)" />; at += len; return el })}
     <text x="60" y="60" textAnchor="middle" className="d-n">{center}</text><text x="60" y="76" textAnchor="middle" className="d-u">{unit}</text></svg>
     <ul>{parts.map(p => <li key={p.label}><i style={{ background: COLOR[p.tone] }} />{p.label}<b>{p.value}</b></li>)}</ul></div>
 }
@@ -113,8 +114,8 @@ export const Charts = ({ items }) => <div className="grid3">{items.map(c => <Car
 
 export function Ring({ value, label, size = 128 }) {
   const c = value >= 80 ? COLOR.teal : value >= 50 ? COLOR.amber : COLOR.red
-  return <svg className="ring" viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={`${label}: ${value} of 100`}><circle cx="60" cy="60" r="50" fill="none" stroke="#e8edf5" strokeWidth="10" />
-    <circle cx="60" cy="60" r="50" fill="none" stroke={c} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${value / 100 * 314.16} 314.16`} transform="rotate(-90 60 60)" /><text x="60" y="63" textAnchor="middle" className="d-n">{value}</text><text x="60" y="80" textAnchor="middle" className="d-u">{label}</text></svg>
+  return <svg className="ring" viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={`${label}: ${value} of 100`}><circle cx="60" cy="60" r="50" fill="none" style={{ stroke: 'var(--track)' }} strokeWidth="10" />
+    <circle cx="60" cy="60" r="50" fill="none" style={{ stroke: c, filter: 'drop-shadow(0 0 6px ' + c + ')' }} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${value / 100 * 314.16} 314.16`} transform="rotate(-90 60 60)" /><text x="60" y="63" textAnchor="middle" className="d-n">{value}</text><text x="60" y="80" textAnchor="middle" className="d-u">{label}</text></svg>
 }
 
 /** "Needs you now": live items only, each with one working action. */

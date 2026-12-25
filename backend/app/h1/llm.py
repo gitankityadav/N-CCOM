@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.gemini_provider import GeminiProviderError, generate_structured
+from app.gemini_provider import GeminiProviderError, generate_structured, provider_api_key
 from app.h1.schemas import (
     AssessmentResponse,
     FactorReasoning,
@@ -274,6 +274,7 @@ def vertex_reasoning(assessment: AssessmentResponse, settings: Any) -> Reasoning
     raw = generate_structured(
         project=settings.google_cloud_project.strip(),
         location=settings.google_cloud_location.strip(),
+        api_key=provider_api_key(settings),
         model=settings.gemini_model.strip(),
         system_instruction=SYSTEM_INSTRUCTION,
         prompt=json.dumps(signals, separators=(",", ":")),

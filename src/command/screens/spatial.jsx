@@ -2,10 +2,24 @@ import React, { useEffect, useState } from 'react'
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { query, useApi, when, words } from '../api'
-import { Badge, Btn, Card, Empty, Load, Notice, PRESETS, Page, Select, Table, Tabs, useApp } from '../ui'
+import { CloudRain, House, MapPin, ShieldAlert, Thermometer, TriangleAlert, Truck, Wrench } from 'lucide-react'
+import { Badge, Btn, Card, Empty, Kpis, Load, Notice, PRESETS, Page, Select, Table, Tabs, useApp } from '../ui'
 import { DeviceDrawer, short } from './devices'
 import { AgentPanel } from './agents'
 import { WeatherCell } from './care'
+
+const LEVEL = { go: 'Go', caution: 'Caution', 'no-go': 'No-go' }
+const TONE = { go: 'teal', caution: 'amber', 'no-go': 'red' }
+function WeatherKpis({ d, visits }) {
+  const worst = d.zones.reduce((a, z) => (z.worst.risk ?? 0) > (a?.worst.risk ?? -1) ? z : a, null)
+  const change = visits && visits.filter(r => r.weather && r.weather.level !== 'go').length
+  return <Kpis icons={[Thermometer, CloudRain, House, Truck]} items={[
+    d.current && { label: 'Hospital area now', value: `${Math.round(d.current.temp_f)}°F`, note: LEVEL[d.current.level], tone: TONE[d.current.level] || 'blue' },
+    worst && { label: 'Worst zone, next 12 h', value: worst.zone, note: `risk ${worst.worst.risk ?? '–'} · ${LEVEL[worst.worst.level]}`, tone: TONE[worst.worst.level] || 'blue', screen: 'visits' },
+    { label: 'Visits advised to change', value: change ?? '–', note: visits ? `of ${visits.length} scheduled` : 'no visit access', tone: change ? 'amber' : 'teal', screen: 'visits' },
+    { label: 'Deliveries due', value: d.shipments.length, note: 'to this city in 48 h', tone: 'blue', screen: 'shipments' },
+  ].filter(Boolean)} />
+}
 
 /* ---------------------------------------------------------------- GIS */
 export function Gis() {
@@ -18,7 +32,12 @@ function Campus({ one }) {
   const Dot = ({ d, x, y }) => <g role="button" tabIndex={0} aria-label={`${d.device_type} ${d.device_id}`} onClick={() => setOpen(d.device_id)} onKeyDown={e => e.key === 'Enter' && setOpen(d.device_id)} className={`dev ${d.recall_case_id ? 'recall' : d.ready ? 'ok' : 'bad'}`}><circle cx={x} cy={y} r="13" /><text x={x} y={y + 3}>{short(d.device_type).slice(0, 4)}</text><title>{d.device_type} {d.device_id}: {d.ready ? 'ready' : d.blocks[0]}</title></g>
   const room = (d, z, x, y, w, hh, label, fence) => { const ds = d.rows.filter(r => r.zone === z); return <g key={z}><rect x={x} y={y} width={w} height={hh} rx="8" className={`room ${fence || ''}`} /><text x={x + 10} y={y + 18} className="lab">{label}</text>{ds.slice(0, 12).map((r, i) => <Dot key={r.device_id} d={r} x={x + 24 + i % 6 * 36} y={y + 44 + Math.floor(i / 6) * 34} />)}{ds.length > 12 && <text x={x + w - 12} y={y + hh - 8} className="lab" textAnchor="end">+{ds.length - 12} more</text>}</g> }
   const plan = (d, f, oy = 0) => <g key={f} transform={`translate(0 ${oy})`}><text x="12" y="24" className="flr">{f ? `Floor ${f}` : 'Lower level'}</text>{f ? Object.entries(d.units).filter(([, x]) => x === f).flatMap(([u]) => { const [x, y] = ROOMS[u]; return [room(d, `${u}:bed`, x, y, 250, 110, `${u} bedside`), room(d, `${u}:store`, x, y + 120, 250, 80, `${u} clean store`, 'store')] }) : [room(d, 'WORKSHOP', 40, 40, 250, 110, 'Biomedical workshop'), room(d, 'QUARANTINE', 320, 40, 250, 110, 'Quarantine cage', 'fence')]}{f === 1 && room(d, 'PORTER', 320, 40, 250, 110, 'Porter hub')}</g>
-  return <Load q={q}>{d => <><div className="split"><Card title={d.hospital.hospital_name} sub={`Telemetry as of ${when(d.telemetry_as_of)}`} right={<>{hs.data && <Select aria-label="Hospital" value={h} onChange={setH} options={hs.data.rows.map(x => [x.hospital_id, x.hospital_name])} />}{one && <Tabs value={floor} onChange={setFloor} items={[4, 3, 2, 1, 0].map(f => [f, f ? `F${f}` : 'Lower'])} />}</>}><svg className="plan" viewBox={one ? '0 0 600 250' : '0 0 600 1200'} role="group" aria-label="Floor plan">{one ? plan(d, floor) : [4, 3, 2, 1, 0].map((f, i) => plan(d, f, i * 240))}</svg><p className="foot">Schematic plan from recorded units and moves. Dashed areas are geofenced: stores accept ready devices only, and quarantine holds recalled devices.</p></Card>
+  return <Load q={q}>{d => <><Kpis icons={[MapPin, Wrench, ShieldAlert, TriangleAlert]} items={[
+    { label: 'Devices tracked', value: d.rows.length, note: 'recorded positions', tone: 'blue', screen: 'tracker' },
+    { label: 'Not ready', value: d.rows.filter(r => !r.ready).length, note: 'blocked from allocation', tone: 'amber', screen: 'asset-health' },
+    { label: 'Recalled', value: d.rows.filter(r => r.recall_case_id).length, note: 'open recall on the device', tone: 'red' },
+    { label: 'Geofence alerts', value: d.alerts.length, note: 'outside the allowed area or silent', tone: d.alerts.length ? 'red' : 'teal' },
+  ]} /><div className="split"><Card title={d.hospital.hospital_name} sub={`Telemetry as of ${when(d.telemetry_as_of)}`} right={<>{hs.data && <Select aria-label="Hospital" value={h} onChange={setH} options={hs.data.rows.map(x => [x.hospital_id, x.hospital_name])} />}{one && <Tabs value={floor} onChange={setFloor} items={[4, 3, 2, 1, 0].map(f => [f, f ? `F${f}` : 'Lower'])} />}</>}><svg className="plan" viewBox={one ? '0 0 600 250' : '0 0 600 1200'} role="group" aria-label="Floor plan">{one ? plan(d, floor) : [4, 3, 2, 1, 0].map((f, i) => plan(d, f, i * 240))}</svg><p className="foot">Schematic plan from recorded units and moves. Dashed areas are geofenced: stores accept ready devices only, and quarantine holds recalled devices.</p></Card>
     <Card title="Geofence alerts" sub={`${d.alerts.length} found`} right={me.agents.includes('S3') && <Btn small onClick={() => setAsk(!ask)}>Ask the location agent</Btn>}>{ask && <AgentPanel id="S3" />}{d.alerts.length ? <ul className="needs">{d.alerts.slice(0, 14).map((a, i) => <li key={i}><i className={`bar t-${a.severity === 'Medium' ? 'amber' : 'red'}`} /><div><b>{a.text}</b><span>{a.severity}</span></div><Btn small onClick={() => setOpen(a.device_id)}>Open</Btn></li>)}</ul> : <Empty>Every device is where its state allows.</Empty>}</Card></div>{open && <DeviceDrawer id={open} data={d} onClose={() => setOpen(null)} reload={q.reload} />}</>}</Load>
 }
 
@@ -52,6 +71,7 @@ export function Weather() {
   const cities = q.data?.cities || [city]
   return <Page title="Weather intelligence" sub="Effect on home visits and deliveries by zone" right={<><Select aria-label="City" value={city} onChange={setCity} options={cities} /><Select aria-label="Weather source" value={preset} onChange={setPreset} options={PRESETS} />{me.start.includes('WEATHER_DISRUPTION') && <Btn kind="primary" onClick={() => startWorkflow({ workflow: 'WEATHER_DISRUPTION', preset: preset === 'clear' ? '' : preset })}>Start a response</Btn>}</>}>
     <Load q={q}>{d => !d.available ? <Notice tone="amber" action={<Btn small onClick={() => setPreset('storm')}>Use a demo preset</Btn>}>{d.error}</Notice> : <><Notice tone={d.source === 'demonstration' ? 'amber' : 'teal'}>{d.label}{d.fetched_at ? `, fetched ${when(d.fetched_at)}${d.cached ? ' (cached; refreshed every 15 minutes)' : ''}. Local time zone: ${d.timezone}${d.timezone_abbreviation ? ` (${d.timezone_abbreviation})` : ''}. Times below are in your browser's time zone.` : '. These are not real conditions.'}</Notice>
+      <WeatherKpis d={d} visits={v.data?.rows} />
       {d.current && <div className="grid2"><Card title="Current conditions" sub={`${city} centre · model analysis as of ${when(d.current.observed_at)}`} right={<Badge value={d.current.level}>{{ go: 'Go', caution: 'Caution', 'no-go': 'No-go' }[d.current.level]}</Badge>}><p className="big">{Math.round(d.current.temp_f)}°F</p><p className="mute">{words(d.current.conditions)} · precipitation {d.current.precip_mm} mm · gusts {Math.round(d.current.gust)} mph · visibility {d.current.vis.toFixed(1)} mi</p><small>An observation-style analysis, not a station reading. Everything else on this page is forecast.</small></Card>
         <Card title="Daily outlook" sub={`Forecast by local date (${d.timezone})`}><Table rows={d.daily} keyOf={r => r.date} cols={[{ h: 'Date', k: 'date' }, { h: 'Conditions', r: r => words(r.conditions) }, { h: 'Low / high', r: r => `${Math.round(r.temp_min_f)}° / ${Math.round(r.temp_max_f)}°F` }, { h: 'Rain', r: r => `${Math.round(r.rain)}% · ${r.precip_mm} mm` }, { h: 'Gusts', num: true, r: r => `${Math.round(r.gust)} mph` }, { h: 'Advice', r: r => <Badge value={r.level}>{{ go: 'Go', caution: 'Caution', 'no-go': 'No-go' }[r.level]}</Badge> }]} /></Card></div>}
       <div className="zones">{d.zones.map(z => <Card key={z.zone} title={`${z.zone} zone`} tight right={<Badge value={z.worst.level}>{{ go: 'Go', caution: 'Caution', 'no-go': 'No-go' }[z.worst.level]}</Badge>}><p className="big">{Math.round(z.now.temp_f)}°F</p><p className="mute">Rain {Math.round(z.now.rain)}% · gusts {Math.round(z.now.gust)} mph · visibility {z.now.vis.toFixed(1)} mi</p><div className="strip" aria-label="Next 12 hours">{z.hours.map(x => <i key={x.at} className={`lv-${x.level}`} style={{ height: `${14 + x.risk * .4}px` }} title={`${when(x.at)}: risk ${x.risk}, ${x.reasons.join('; ')}`} />)}</div><small>Worst in 12 hours: {z.worst.reasons.join('; ')}</small></Card>)}</div>

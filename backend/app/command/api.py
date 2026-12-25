@@ -272,7 +272,7 @@ def ask(body: AskBody, request: Request):
     answer, mode, note = None, "rules", None
     if ai.configured():
         from app.config import get_settings
-        from app.gemini_provider import GeminiProviderError, generate_with_tools
+        from app.gemini_provider import GeminiProviderError, generate_with_tools, provider_api_key
         s = get_settings()
         tools = [{"type": "function", "function": {"name": f"agent_{x}", "description": f"{AGENTS[x].name}: {AGENTS[x].responsibility} Read-only.", "parameters": {"type": "object", "properties": {
             k: {"type": "string"} for k in AGENTS[x].inputs if k in ("patient_id", "device_id")}, "required": [r] if (r := ag.REQUIRED.get(x)) in ("patient_id", "device_id") else [], "additionalProperties": False}}}
@@ -289,7 +289,7 @@ def ask(body: AskBody, request: Request):
                 return {"error": "Invalid identifier."}, f"{name} refused"
         msgs = [{"role": "assistant" if h.get("role") == "assistant" else "user", "content": str(h.get("content", ""))[:1500]} for h in body.history] + [{"role": "user", "content": body.question}]
         try:
-            answer, _ = generate_with_tools(project=s.google_cloud_project.strip(), location=s.google_cloud_location.strip(), use_vertexai=s.google_genai_use_vertexai, api_key=s.gemini_api_key.strip(), model=s.gemini_model.strip(),
+            answer, _ = generate_with_tools(project=s.google_cloud_project.strip(), location=s.google_cloud_location.strip(), use_vertexai=s.google_genai_use_vertexai, api_key=provider_api_key(s), model=s.gemini_model.strip(),
                 system_instruction=ai.GUARDRAILS + f" You are S6, answering a {load_policy()['personas'][role_of(actor)]['label']}. Use the tools for current facts and name the agents you used. If no tool covers the question, say so.",
                 messages=msgs, tools=tools, tool_executor=execute, max_output_tokens=4096, max_transient_retries=1)
             mode = "gemini"

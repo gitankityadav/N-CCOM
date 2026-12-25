@@ -92,7 +92,7 @@ def _preset(name: str) -> dict:
 
 def _get(url: str) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": "CareCompass-local/2.0"})
-    with urllib.request.urlopen(request, timeout=6) as response:
+    with urllib.request.urlopen(request, timeout=12) as response:  # the full 3-day forecast can take 5+ s on slow links
         return json.loads(response.read())
 
 

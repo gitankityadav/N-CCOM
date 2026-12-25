@@ -12,8 +12,8 @@ M0 is represented by the baseline snapshot/tag. M1 has meaningful committed role
 
 ## B. Repository and Git baseline
 
-- Workspace: `C:\Users\HP\Desktop\Handover\CCom1-handover-care-compass-latest-2026-11-29`.
-- Actual repository root/name: `C:\Users\HP\Desktop\Handover\CCom1-handover-care-compass-latest-2026-11-29\CCom1-handover-care-compass-latest-2026-11-29` / `care-compass` (`package.json`). The outer workspace is not the repository; it has a separate `.github` directory but no additional project tree was found in the accessible workspace listing.
+- Workspace: `<workspace>\CCom1-handover-care-compass-latest-2026-11-29`.
+- Actual repository root/name: `<workspace>\CCom1-handover-care-compass-latest-2026-11-29\CCom1-handover-care-compass-latest-2026-11-29` / `care-compass` (`package.json`). The outer workspace is not the repository; it has a separate `.github` directory but no additional project tree was found in the accessible workspace listing.
 - Branch: `main`. HEAD: `2d396a481e1b806d2dc96e76530d49e23029c67a` (`M1 fix: tighten the patient drawer hand-off to H6`). No configured Git remotes were returned.
 - Local branches: `main` and `baseline-pre-m1`. Tag: `baseline-pre-m1` at `d39dcec`. The only listed worktree is this checkout; no additional accessible worktrees.
 - Recent history, all Git author `Ankit Yadav (address removed)`:

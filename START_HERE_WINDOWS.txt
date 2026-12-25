@@ -1,11 +1,10 @@
-CARE COMPASS - WINDOWS QUICK START
+NCCOM (CARE COMPASS) - WINDOWS QUICK START
 
 1. Install Node.js 22.12+, Python 3.11+ (tick "Add python.exe to PATH") and PostgreSQL 16+.
-2. Extract the ZIP to a short path, for example C:\CareCompass.
-3. Open PowerShell in that folder and run:
-     npm install
+2. Extract the ZIP to a short path, for example C:\NCCOM, and open the folder in VS Code.
+3. In a terminal in that folder run ONE command (it installs everything it needs):
      npm run local
 4. Sign in at http://127.0.0.1:5173 with an account from docs\DEMO_LOGIN_CREDENTIALS.md; the passwords are in .local\auth\DEMO_PASSWORDS.md on this computer.
 
 Check: npm run local:check      Stop: npm run local:stop
-Problems: docs\TROUBLESHOOTING.md
+Details: QUICK_START.md    Problems: TROUBLESHOOTING.md

@@ -347,6 +347,7 @@ class H1VertexTests(unittest.TestCase):
             project="configured-test-project",
             location="configured-test-region",
             model="configured-test-model",
+            api_key="",
             request_timeout_ms=30_000,
         )
         self.assertEqual(calls["request"]["model"], "configured-test-model")

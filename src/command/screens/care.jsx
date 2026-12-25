@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { Camera, CheckCircle2, MapPin, ScanLine, Send, UserCheck } from 'lucide-react'
+import { Activity, Camera, CheckCircle2, MapPin, ScanLine, Send, UserCheck, UserX, Users } from 'lucide-react'
 import { ago, post, query, useApi, when } from '../api'
-import { Act, Badge, Btn, Card, Dl, Empty, Field, Load, Modal, Notice, PRESETS, Page, SearchBox, Select, Table, useApp } from '../ui'
+import { Act, Badge, Btn, Card, Dl, Empty, Field, Kpis, Load, Modal, Notice, PRESETS, Page, SearchBox, Select, Table, useApp } from '../ui'
 import { AgentPanel } from './agents'
 
 /* ---------------------------------------------------------------- patients and care plans */
@@ -68,8 +68,12 @@ export function FieldPhone() {
 /* ---------------------------------------------------------------- workforce and handover */
 export function Workforce() {
   const q = useApi('/workforce'), [sel, setSel] = useState(''), { me } = useApp(), [match, setMatch] = useState(null)
-  return <Page title="Workforce" sub="Load, shift and assigned patients"><Load q={q}>{d => { const n = d.rows.find(x => x.nurse_id === sel) || d.rows[0], pts = d.patients.filter(p => p.assigned_nurse_id === n?.nurse_id); return <div className="split"><Card title="Nurses" sub={`${d.rows.length} at ${me.hospital.hospital_name}`}><Table rows={d.rows} onRow={r => setSel(r.nurse_id)} keyOf={r => r.nurse_id} cols={[{ h: 'Nurse', r: r => <><b>{r.full_name}</b><small>{r.nurse_id} · {r.specialty}</small></> }, { h: 'Shift', k: 'shift' }, { h: 'Status', r: r => <Badge tone={r.employment_status === 'Active' ? 'teal' : 'amber'}>{r.employment_status}</Badge> }, { h: 'Load', r: r => <span className="prog"><i style={{ width: `${Math.min(100, r.current_patient_load / r.patient_assignment_capacity * 100)}%`, background: r.current_patient_load >= r.patient_assignment_capacity ? 'var(--red)' : undefined }} /><b>{r.current_patient_load}/{r.patient_assignment_capacity}</b></span> }]} /></Card>
-    <Card title={n?.full_name} sub={`${pts.length} patients at this hospital`}><Table max={14} rows={pts} keyOf={r => r.patient_id} cols={[{ h: 'Patient', r: r => <><b>{r.name}</b><small>{r.patient_id}</small></> }, { h: 'Acuity', r: r => <Badge value={r.acuity_level} /> }, { h: '', r: r => <Btn small onClick={() => setMatch(r)}>Match a nurse</Btn> }]} /><p className="foot">Loads are the recorded workload, which can include patients at other sites.</p></Card></div> }}</Load>{match && <Match p={match} onClose={() => setMatch(null)} />}</Page>
+  return <Page title="Workforce" sub="Load, shift and assigned patients"><Load q={q}>{d => { const n = d.rows.find(x => x.nurse_id === sel) || d.rows[0], pts = d.patients.filter(p => p.assigned_nurse_id === n?.nurse_id), load = d.rows.reduce((a, r) => a + (r.current_patient_load || 0), 0), cap = d.rows.reduce((a, r) => a + (r.patient_assignment_capacity || 0), 0), none = d.patients.filter(p => !p.assigned_nurse_id).length, active = d.rows.filter(r => r.employment_status === 'Active').length; return <><Kpis icons={[UserX, Users, Activity]} items={[
+    { label: 'Patients without a nurse', value: none, note: 'need cover', tone: none ? 'red' : 'teal' },
+    { label: 'Nurse availability', value: `${active}/${d.rows.length}`, note: 'active on the roster', tone: 'blue' },
+    { label: 'Staffing utilisation', value: cap ? `${Math.round(load / cap * 100)}%` : '–', note: `${load} patients against capacity ${cap}`, tone: cap && load / cap > .9 ? 'amber' : 'teal' },
+  ]} /><div className="split"><Card title="Nurses" sub={`${d.rows.length} at ${me.hospital.hospital_name}`}><Table rows={d.rows} onRow={r => setSel(r.nurse_id)} keyOf={r => r.nurse_id} cols={[{ h: 'Nurse', r: r => <><b>{r.full_name}</b><small>{r.nurse_id} · {r.specialty}</small></> }, { h: 'Shift', k: 'shift' }, { h: 'Status', r: r => <Badge tone={r.employment_status === 'Active' ? 'teal' : 'amber'}>{r.employment_status}</Badge> }, { h: 'Load', r: r => <span className="prog"><i style={{ width: `${Math.min(100, r.current_patient_load / r.patient_assignment_capacity * 100)}%`, background: r.current_patient_load >= r.patient_assignment_capacity ? 'var(--red)' : undefined }} /><b>{r.current_patient_load}/{r.patient_assignment_capacity}</b></span> }]} /></Card>
+    <Card title={n?.full_name} sub={`${pts.length} patients at this hospital`}><Table max={14} rows={pts} keyOf={r => r.patient_id} cols={[{ h: 'Patient', r: r => <><b>{r.name}</b><small>{r.patient_id}</small></> }, { h: 'Acuity', r: r => <Badge value={r.acuity_level} /> }, { h: '', r: r => <Btn small onClick={() => setMatch(r)}>Match a nurse</Btn> }]} /><p className="foot">Loads are the recorded workload, which can include patients at other sites.</p></Card></div></> }}</Load>{match && <Match p={match} onClose={() => setMatch(null)} />}</Page>
 }
 
 export function Handover() {

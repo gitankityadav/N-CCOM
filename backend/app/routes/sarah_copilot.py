@@ -464,7 +464,7 @@ def chat(body: ChatBody, request: Request):
         return str(conversation_id)
 
     if settings.carecompass_enable_gemini:
-        from app.gemini_provider import GeminiProviderError, generate_with_tools
+        from app.gemini_provider import GeminiProviderError, generate_with_tools, provider_api_key
 
         if not settings.gemini_provider_configured:
             provider = "Vertex AI" if settings.google_genai_use_vertexai else "Gemini Developer API"
@@ -486,7 +486,7 @@ def chat(body: ChatBody, request: Request):
         try:
             answer, invoked = generate_with_tools(
                 use_vertexai=settings.google_genai_use_vertexai,
-                api_key=settings.gemini_api_key.strip(),
+                api_key=provider_api_key(settings),
                 project=settings.google_cloud_project.strip(),
                 location=settings.google_cloud_location.strip(),
                 model=settings.gemini_model.strip(),

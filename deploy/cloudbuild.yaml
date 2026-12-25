@@ -1,0 +1,16 @@
+# Builds the two NCCOM images and pushes them to Artifact Registry. Deploying is a separate, deliberate step
+# (see DEPLOYMENT_HANDOVER.md). Run from the repository root:
+#   gcloud builds submit --config deploy/cloudbuild.yaml \
+#     --substitutions=_REGION=asia-south1,_REPO=nccom,_TAG=$(git rev-parse --short HEAD)
+substitutions:
+  _REGION: asia-south1
+  _REPO: nccom
+  _TAG: manual
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "deploy/api.Dockerfile", "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/nccom-api:${_TAG}", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "deploy/web.Dockerfile", "-t", "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/nccom-web:${_TAG}", "."]
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/nccom-api:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/nccom-web:${_TAG}

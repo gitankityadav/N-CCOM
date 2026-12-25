@@ -26,7 +26,7 @@ from app.config import get_settings
 from app.database import get_db_pool
 from app.gemini_provider import (
     GeminiAuthorizationError, GeminiConfigurationError, GeminiInvalidResponse, GeminiProviderError,
-    GeminiRateLimited, GeminiTimedOut, generate_structured,
+    GeminiRateLimited, GeminiTimedOut, generate_structured, provider_api_key,
 )
 
 log = logging.getLogger("care_compass.ai")
@@ -114,14 +114,14 @@ def status() -> dict:
         missing.append("CARECOMPASS_ENABLE_GEMINI=true")
     if not s.gemini_model.strip():
         missing.append("GEMINI_MODEL")
-    if s.google_genai_use_vertexai:
-        missing += [n for n, v in (("GOOGLE_CLOUD_PROJECT", s.google_cloud_project), ("GOOGLE_CLOUD_LOCATION", s.google_cloud_location)) if not v.strip()]
+    if s.google_genai_use_vertexai and s.vertex_mode == "none":
+        missing.append("VERTEX_API_KEY (express mode) or GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION")
     elif not s.gemini_api_key.strip():
         missing.append("GOOGLE_GENAI_USE_VERTEXAI=true (or GEMINI_API_KEY)")
     ready = configured()
     state = "not_configured" if not ready else "circuit_open" if time.time() < _open_until else \
         _last.get("state", "configured_untested")
-    return {"state": state, "provider": "Vertex AI" if s.google_genai_use_vertexai else "Gemini Developer API",
+    return {"state": state, "provider": ("Vertex AI (express mode)" if s.vertex_mode == "express" else "Vertex AI") if s.google_genai_use_vertexai else "Gemini Developer API",
             "model": s.gemini_model or None, "location": s.google_cloud_location or None, "missing": missing,
             "last_success_at": _last.get("ok_at"), "last_error": _last.get("error") if _last.get("state") == "unavailable" else None,
             "calls_per_minute_limit": s.carecompass_ai_max_calls_per_minute}
@@ -173,7 +173,7 @@ def _call(system: str, prompt: str, usage: dict, model: str | None = None, schem
                 usage[k] = (usage.get(k) or 0) + v
     return generate_structured(
         project=s.google_cloud_project.strip(), location=s.google_cloud_location.strip(), model=model or s.gemini_model.strip(),
-        use_vertexai=s.google_genai_use_vertexai, api_key=s.gemini_api_key.strip(),
+        use_vertexai=s.google_genai_use_vertexai, api_key=provider_api_key(s),
         system_instruction=system, prompt=prompt, response_schema=schema or SCHEMA,
         request_timeout_ms=s.carecompass_ai_timeout_seconds * 1000, max_transient_retries=1, on_usage=add)
 

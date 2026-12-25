@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     google_cloud_project: str = ""
     google_cloud_location: str = ""
     gemini_api_key: str = ""
+    # Optional Vertex AI express-mode key from the Vertex project. Blank falls back to GEMINI_API_KEY.
+    vertex_api_key: str = ""
     gemini_model: str = ""
     # Optional cheaper model for agents whose reasoning task is simple ("light" tier). Blank uses GEMINI_MODEL.
     gemini_model_light: str = ""
@@ -158,11 +160,18 @@ class Settings(BaseSettings):
 
     @property
     def vertex_ai_configured(self) -> bool:
-        return (
-            self.google_genai_use_vertexai
-            and bool(self.google_cloud_project.strip())
-            and bool(self.google_cloud_location.strip())
-        )
+        return self.google_genai_use_vertexai and self.vertex_mode != "none"
+
+    @property
+    def vertex_mode(self) -> str:
+        """adc: project + location with the runtime identity. express: Vertex AI express mode with an API key."""
+        if self.google_cloud_project.strip() and self.google_cloud_location.strip():
+            return "adc"
+        return "express" if self.vertex_express_key else "none"
+
+    @property
+    def vertex_express_key(self) -> str:
+        return self.vertex_api_key.strip() or self.gemini_api_key.strip()
 
     @property
     def gemini_provider_configured(self) -> bool:

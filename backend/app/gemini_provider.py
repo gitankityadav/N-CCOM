@@ -297,13 +297,27 @@ def _http_options(types: Any, *, timeout_ms: int = REQUEST_TIMEOUT_MS) -> Any:
     )
 
 
+def provider_api_key(settings: Any) -> str:
+    """The API key for the selected provider. Vertex uses VERTEX_API_KEY when set (express mode in the Vertex
+    project), otherwise GEMINI_API_KEY; the Developer API always uses GEMINI_API_KEY."""
+    developer = (getattr(settings, "gemini_api_key", "") or "").strip()
+    if getattr(settings, "google_genai_use_vertexai", False):
+        return (getattr(settings, "vertex_api_key", "") or "").strip() or developer
+    return developer
+
+
 def initialize_vertex_client(
     *, project: str, location: str, model: str, request_timeout_ms: int = REQUEST_TIMEOUT_MS,
-    diagnostic_request_id: str | None = None,
+    diagnostic_request_id: str | None = None, api_key: str = "",
 ) -> Any:
-    """Construct the SDK client using ADC/runtime identity; this makes no API request."""
-    if not project.strip() or not location.strip():
-        raise GeminiConfigurationError("Vertex project and location are not configured.")
+    """Construct a Vertex AI client; this makes no API request.
+
+    With a project and location it uses ADC (the runtime identity). Without them, an API key
+    selects Vertex AI express mode, which bills the key's own Google Cloud project.
+    """
+    express = not (project.strip() and location.strip()) and bool(api_key.strip())
+    if not express and (not project.strip() or not location.strip()):
+        raise GeminiConfigurationError("Vertex project and location (or an express-mode API key) are not configured.")
     if not model.strip():
         raise GeminiConfigurationError("Gemini model is not configured.")
     try:
@@ -311,6 +325,9 @@ def initialize_vertex_client(
     except ImportError:
         raise GeminiProviderError("The Gemini SDK is not installed.") from None
     try:
+        if express:
+            return genai.Client(vertexai=True, api_key=api_key,
+                                http_options=_http_options(types, timeout_ms=request_timeout_ms))
         return genai.Client(
             enterprise=True,
             project=project,
@@ -348,7 +365,7 @@ def initialize_gemini_client(
 ) -> Any:
     """Select exactly one provider from the centralized application setting."""
     if use_vertexai:
-        return initialize_vertex_client(project=project, location=location, model=model,
+        return initialize_vertex_client(project=project, location=location, model=model, api_key=api_key,
                                         request_timeout_ms=request_timeout_ms,
                                         diagnostic_request_id=diagnostic_request_id)
     return initialize_developer_client(
@@ -379,6 +396,7 @@ def generate_structured(
             project=project,
             location=location,
             model=model,
+            api_key=api_key,
             request_timeout_ms=request_timeout_ms,
         )
     else:

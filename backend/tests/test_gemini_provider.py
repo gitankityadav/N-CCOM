@@ -217,6 +217,39 @@ class GeminiIntegrationTests(unittest.TestCase):
         self.assertEqual(self.client_init["enterprise"], True)
         self.assertNotIn("api_key", self.client_init)
 
+    def test_vertex_express_mode_uses_api_key_when_no_project_is_set(self):
+        client = FakeClient([])
+        self.install_fake_client(client)
+        gemini_provider.initialize_gemini_client(
+            use_vertexai=True, api_key="unit-test-api-key", project="", location="",
+            model="gemini-test-model",
+        )
+        self.assertEqual(self.client_init["vertexai"], True)
+        self.assertEqual(self.client_init["api_key"], "unit-test-api-key")
+        self.assertNotIn("project", self.client_init)
+
+    def test_vertex_settings_report_express_and_adc_modes(self):
+        from app.config import Settings
+        express = Settings(google_genai_use_vertexai=True, gemini_api_key="k", gemini_model="m",
+                           google_cloud_project="", google_cloud_location="")
+        adc = Settings(google_genai_use_vertexai=True, gemini_api_key="", gemini_model="m",
+                       google_cloud_project="p", google_cloud_location="us-central1")
+        neither = Settings(google_genai_use_vertexai=True, gemini_api_key="", gemini_model="m",
+                           google_cloud_project="", google_cloud_location="")
+        self.assertEqual((express.vertex_mode, express.gemini_provider_configured), ("express", True))
+        self.assertEqual((adc.vertex_mode, adc.gemini_provider_configured), ("adc", True))
+        self.assertEqual((neither.vertex_mode, neither.gemini_provider_configured), ("none", False))
+
+    def test_separate_vertex_key_is_used_for_vertex_and_developer_key_is_kept(self):
+        from app.config import Settings
+        both = dict(gemini_api_key="developer-key", vertex_api_key="vertex-key", gemini_model="m",
+                    google_cloud_project="", google_cloud_location="")
+        self.assertEqual(gemini_provider.provider_api_key(Settings(google_genai_use_vertexai=True, **both)), "vertex-key")
+        self.assertEqual(gemini_provider.provider_api_key(Settings(google_genai_use_vertexai=False, **both)), "developer-key")
+        fallback = Settings(google_genai_use_vertexai=True, gemini_api_key="developer-key", vertex_api_key="",
+                            gemini_model="m", google_cloud_project="", google_cloud_location="")
+        self.assertEqual(gemini_provider.provider_api_key(fallback), "developer-key")
+
     def test_missing_developer_api_key_and_model_fail_before_sdk_initialization(self):
         self.install_fake_client(FakeClient([]))
         with self.assertRaisesRegex(gemini_provider.GeminiConfigurationError, "API key"):
@@ -237,9 +270,10 @@ class GeminiIntegrationTests(unittest.TestCase):
         )
         self.assertTrue(developer.gemini_provider_configured)
         self.assertTrue(developer.gemini_enabled_for_local)
+        # Vertex with neither project/location nor an express-mode key is not configured.
         vertex_missing = Settings(
             database_url=LOCAL_DATABASE_URL, carecompass_enable_gemini=True,
-            google_genai_use_vertexai=True, gemini_api_key="unit-test-api-key",
+            google_genai_use_vertexai=True, gemini_api_key="",
             gemini_model="unit-test-model",
         )
         self.assertFalse(vertex_missing.gemini_provider_configured)

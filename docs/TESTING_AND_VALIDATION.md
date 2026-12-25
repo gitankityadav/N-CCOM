@@ -4,7 +4,7 @@
 
 | Command | What it covers | Needs |
 |---|---|---|
-| `npm test` | Frontend rules and gateway | `npm install` |
+| `npm test` | Frontend rules and gateway | `npm run local` once (installs the packages) |
 | `npm run test:backend` | API, agents, workflows, permissions, database | PostgreSQL. Uses `care_compass_test`, recreated each time |
 | `python tests/e2e/run_e2e.py` | Every persona, screen and workflow in a browser | A running application, `pip install playwright`, `playwright install chromium` |
 | `python tests/security/probe.py` | Security checks from outside | A running application |

@@ -1,6 +1,6 @@
 # Windows setup
 
-> I wrote this for Windows but could test it only on Linux. If a step fails on your computer, TROUBLESHOOTING.md covers the likely causes.
+> Tested on Windows 11, including from a freshly extracted ZIP. If a step fails, [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) covers the likely causes. The shorter guide is [QUICK_START.md](../QUICK_START.md).
 
 ## Install once
 
@@ -18,9 +18,10 @@ Allow about 1 GB of free space.
 2. In PowerShell, in that folder:
 
    ```powershell
-   npm install
    npm run local
    ```
+
+   One command: it installs the website and Python packages itself.
 
 3. Sign in with an account from DEMO_LOGIN_CREDENTIALS.md. Its password is in `.local/auth/DEMO_PASSWORDS.md`, which the first start creates on your computer.
 
@@ -51,7 +52,7 @@ All settings are in `.env`. Restart after a change.
 |---|---|
 | `DB_PORT`, `BACKEND_PORT`, `FRONTEND_PORT` | 55432, 8000, 5173 |
 | `POSTGRES_BIN` | Blank: finds the newest installed version |
-| Gemini | See GEMINI_VERTEX_AI_SETUP.md |
+| Gemini | See [AI_PROVIDER_CONFIGURATION.md](../AI_PROVIDER_CONFIGURATION.md) |
 
 ## Start again with a fresh database
 

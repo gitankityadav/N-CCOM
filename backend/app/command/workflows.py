@@ -598,7 +598,7 @@ DEFINITIONS: dict[str, list] = {
         Step("C6", "Verify the audit record", _record)],
     "MISSED_THERAPY": [
         Step("C1", "Receive and route the missed session", _route("MISSED_THERAPY")), Step("H2", "Review adherence", _mt_detect), Step("H1", "Review recorded patient risk", _h1), Step("H4", "Check eligibility", _mt_elig),
-        Step("H6", "Match nurses", _mt_match), Step("S3", "Check location context", _mt_place), Step("H5", "Prepare the recovery plan", _mt_plan, reason=True),
+        Step("H6", "Match nurses", _mt_match, reason=True), Step("S3", "Check location context", _mt_place), Step("H5", "Prepare the recovery plan", _mt_plan, reason=True),
         Gate("coordinator_therapy", "Approve the recovery plan", _mt_proposal), Action("Book the session and open a case", _mt_book),
         Gate("head_nurse_assignment", "Approve the change of nurse", _mt_nurse_proposal, lambda c: bool(c.get("nurse_change"))), Action("Change the assigned nurse through H6", _mt_nurse_change, lambda c: bool(c.get("nurse_change"))),
         Step("C6", "Verify the audit record", _record)],

@@ -40,7 +40,8 @@ export default function CommandApp({ onSignOut, onClassic }) {
 function Shell({ me, onSignOut, onClassic }) {
   const [route, setRoute] = useState(() => parseHash(window.location.hash))
   const [slim, setSlim] = useState(false), [drawer, setDrawer] = useState(false), [panel, setPanel] = useState(null)
-  const [dark, setDark] = useState(() => { try { return localStorage.getItem('cc-theme') === 'dark' } catch { return false } })
+  // Dark is the default look; the header button switches to light and remembers the choice.
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem('cc-theme') !== 'light' } catch { return true } })
   const [toastMsg, setToast] = useState(null), [start, setStart] = useState(null), [now, setNow] = useState(new Date())
   const timer = useRef(0), main = useRef(null)
   const pulse = useApi('/pulse', { poll: 8000 })
@@ -61,7 +62,7 @@ function Shell({ me, onSignOut, onClassic }) {
   const View = VIEWS[screen], menu = menuFor(me.screens)
   const theme = () => { const d = !dark; setDark(d); try { localStorage.setItem('cc-theme', d ? 'dark' : 'light') } catch { /* preference only */ } }
 
-  return <App.Provider value={ctx}><div className={`cc ${dark ? 'dark' : ''} ${slim ? 'slim' : ''}`}>
+  return <App.Provider value={ctx}><div className={`cc ${dark ? '' : 'light'} ${slim ? 'slim' : ''}`}>
     <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <nav className={`side ${drawer ? 'open' : ''}`} aria-label="Main">
       <div className="brand"><Mark /><div><b>CARE COMPASS</b><span>{me.persona}</span></div><button className="icon only-m" aria-label="Close menu" onClick={() => setDrawer(false)}><X size={18} /></button></div>
@@ -76,7 +77,7 @@ function Shell({ me, onSignOut, onClassic }) {
         <div className="who"><b>{me.network ? 'All hospitals' : me.hospital?.hospital_name}</b><span>{me.name} · {me.persona}</span></div>
         <div className="top-r">
           <span className="clock">{now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })} · {time(now)}</span>
-          {me.screens.includes('weather') && <button className="chip" type="button" onClick={() => go('weather')}><CloudSun size={15} />Weather</button>}
+          {me.screens.includes('weather') && <WeatherChip onClick={() => go('weather')} />}
           {me.gates.length > 0 && <button className={`chip ${pulse.data?.decisions ? 't-amber' : ''}`} type="button" onClick={() => go('workflows')}>{pulse.data?.decisions ?? '–'} to decide</button>}
           <button className="chip" type="button" onClick={() => setPanel(panel === 'explain' ? null : 'explain')} aria-expanded={panel === 'explain'}><Sparkles size={15} />Explain</button>
           <button className="icon" type="button" aria-label={`Notifications, ${pulse.data?.unread ?? 0} unread`} aria-expanded={panel === 'bell'} onClick={() => setPanel(panel === 'bell' ? null : 'bell')}><Bell size={18} />{pulse.data?.unread > 0 && <em>{pulse.data.unread}</em>}</button>
@@ -101,6 +102,13 @@ function Shell({ me, onSignOut, onClassic }) {
 }
 
 export const Mark = ({ size = 38 }) => <svg className="mark" width={size} height={size} viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#5cc8ff" strokeWidth="2" /><path d="M20 7l4.6 13L20 33l-4.6-13z" fill="#5cc8ff" /><path d="M20 20h4.6L20 33l-4.6-13z" fill="#fff" /></svg>
+
+/** Live conditions for the hospital's city from the weather API; only a label when weather is disabled or unreachable. */
+function WeatherChip({ onClick }) {
+  const q = useApi('/weather', { poll: 900000 }), c = q.data?.current
+  const level = c?.level, tone = level === 'no-go' ? 't-red' : level === 'caution' ? 't-amber' : level === 'go' ? 't-teal' : ''
+  return <button className={`chip ${tone}`} type="button" onClick={onClick} title={c ? `${c.conditions || ''} · ${c.kind || 'current conditions'}` : 'Weather intelligence'}><CloudSun size={15} />{c && typeof c.temp_f === 'number' ? `${Math.round(c.temp_f)}°F · ${level === 'no-go' ? 'No-go' : level === 'caution' ? 'Caution' : 'Go'}` : 'Weather'}</button>
+}
 
 function Ticker({ me }) {
   const q = useApi('/agents/activity', { poll: 10000 })

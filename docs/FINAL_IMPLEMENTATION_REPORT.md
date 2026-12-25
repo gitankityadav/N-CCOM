@@ -65,13 +65,13 @@ Three things are **not** proven: a call to the real Gemini service, a run on Win
 
 **24. Credentials needed.** Only for Gemini: a Google Cloud project with Vertex AI and your own sign-in, or a Gemini API key.
 
-**25. Run locally.** `npm install`, `npm run local`. LOCAL_WINDOWS_SETUP.md.
+**25. Run locally.** `npm run local` (one command). [QUICK_START.md](../QUICK_START.md).
 
 **26. Accounts.** DEMO_LOGIN_CREDENTIALS.md.
 
-**27. Configure Gemini.** GEMINI_VERTEX_AI_SETUP.md.
+**27. Configure Gemini.** [AI_PROVIDER_CONFIGURATION.md](../AI_PROVIDER_CONFIGURATION.md).
 
-**28. Problems.** TROUBLESHOOTING.md.
+**28. Problems.** [TROUBLESHOOTING.md](../TROUBLESHOOTING.md).
 
 **29. The ZIP.** Source for the website, API and gateway, dataset, migrations, lockfiles, `.env.example`, start and stop scripts, tests and these documents. Left out: `.env`, secrets, databases, Git history, browser profiles, installed packages, build output and `.github/modernize`, which held a tool’s telemetry scripts.
 
