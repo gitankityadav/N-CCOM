@@ -12,7 +12,7 @@ export const SCREENS = {
   shipments: ['Shipments', Truck, 'Work'], procurement: ['Procurement', ShoppingCart, 'Work'], escalations: ['Escalations & risks', AlarmClock, 'Work'], tracker: ['Device tracker', LocateFixed, 'Work'], ar: ['AR bedside', ScanLine, 'Work'],
   'care-gaps': ['Care gap radar', Radar, 'Insight'], 'device-gaps': ['Device gap radar', Radar, 'Insight'], forecast: ['Forecast', Gauge, 'Insight'], whatif: ['What-if simulator', SlidersHorizontal, 'Insight'], analytics: ['Analytics', BarChart3, 'Insight'],
   scenarios: ['Scenarios', FlaskConical, 'Insight'], gis: ['Campus & region map', Map, 'Insight'], twin3d: ['3D digital twin', Layers3, 'Insight'], weather: ['Weather intelligence', CloudSun, 'Insight'],
-  ask: ['Ask Care Compass', MessageSquareText, 'Agents'], swarm: ['Agent swarm', Network, 'Agents'], atlas: ['Agent atlas', Bot, 'Agents'],
+  ask: ['Copilot', MessageSquareText, 'Agents'], swarm: ['Agent swarm', Network, 'Agents'], atlas: ['Agent atlas', Bot, 'Agents'],
   users: ['Users & roles', UserCog, 'Governance'], 'agent-runs': ['Agent executions', Cpu, 'Governance'], security: ['Security', ShieldCheck, 'Governance'], compliance: ['Compliance', ClipboardCheck, 'Governance'], audit: ['Audit trail', ScrollText, 'Governance'],
 }
 export const GROUPS = ['Overview', 'Work', 'Insight', 'Agents', 'Governance']

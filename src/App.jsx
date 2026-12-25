@@ -19,6 +19,7 @@ import accessPolicy from '../shared/access-policy.json'
 import {H6_ASSIGNMENT_NOTICE,H6_INELIGIBLE_NOTICE,canExecuteScenario,isH6EligiblePatient,recordUpdatePayload} from './utils/accessPolicy'
 import './styles/app.css'
 import './styles/daylight-theme.css'
+import BrandLogo from './components/BrandLogo'
 
 const modules=[['headnurse','Head Nurse Command',Users],['twin','Leadership Dashboard',Activity],['patients','Patient Command Center',Users],['staff','Nurse Mobility',Stethoscope],['leave','Leave & Coverage',CalendarDays],['logistics','Logistics Tower',Truck],['automation','Automation Center',RefreshCw],['ops','Service Ops',Wrench],['resilience','Resilience Center',ShieldCheck]]
 const shortLabel={twin:'Twin',patients:'Patients',staff:'Nurse Mobility',leave:'Leave',logistics:'Logistics',automation:'Automation',ops:'Ops',resilience:'Resilience',trigger:'IoT Device'}
@@ -367,7 +368,7 @@ function IoTDevicePage(){
   };
   return <div className="iot-standalone">
     <header className="iot-standalone-head">
-      <div className="brand"><img className="company-logo" src="/tcs-logo.png" alt="Tata Consultancy Services"/><div className="brand-divider"/><div><b>Care Compass</b><small>CONNECTED CARE NETWORK</small></div></div>
+      <div className="brand"><figure className="brand-plate"><BrandLogo className="company-logo"/></figure><div className="brand-divider"/><div><b>Care Compass</b><small>CONNECTED CARE NETWORK</small></div></div>
       <span className={'iot-connection '+(apiState==='connected'?'online':'offline')}><i/>{apiState==='connected'?'CONNECTED TO CENTRAL COMMAND':apiState==='connecting'?'CONNECTING…':'CENTRAL COMMAND OFFLINE'}</span>
       <a href="/" className="iot-back-link">Back to Care Compass ←</a>
     </header>
@@ -967,7 +968,7 @@ function App({onSignOut,onBack}={}){
     <Background/>
 
     <aside className="sidebar" style={{'--idx':navIndex,'--n':navModules.length}}>
-      <div className="brand"><img className="company-logo" src="/tcs-logo.png" alt="Tata Consultancy Services"/><div className="brand-divider"/><div><b>Care Compass</b><small>HEALTHCARE COMMAND CENTER</small></div></div>
+      <div className="brand"><figure className="brand-plate"><BrandLogo className="company-logo"/></figure><div className="brand-divider"/><div><b>Care Compass</b><small>HEALTHCARE COMMAND CENTER</small></div></div>
       <div className="side-label">WORKSPACE</div>
       <div className="nav-list">
         <i className="nav-pill"/>

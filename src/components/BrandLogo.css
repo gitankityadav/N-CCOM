@@ -1,0 +1,4 @@
+/* Shared by the command platform and the classic view. Width comes from the placement; height always follows. */
+.brand-logo { display: block; max-width: 100%; height: auto; object-fit: contain; }
+/* The logo is black on white. On a dark surface it sits on a white plate instead of being recoloured. */
+.brand-plate { display: block; flex: none; margin: 0; background: #fff; border-radius: 8px; padding: 6px 9px; box-shadow: 0 1px 2px #0003; }

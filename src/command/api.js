@@ -45,6 +45,22 @@ export async function call(path, { method = 'GET', body, timeout = 60000, raw } 
 }
 export const post = (path, body = {}) => call(path, { method: 'POST', body })
 
+/** POST, then hand each newline-delimited JSON event to onEvent as it arrives (used for Sarah's live progress). */
+export async function stream(path, body, onEvent) {
+  const res = await call(path, { method: 'POST', body, raw: true })
+  const reader = res.body.getReader(), decoder = new TextDecoder()
+  let buffer = ''
+  const flush = line => { if (line.trim()) onEvent(JSON.parse(line)) }
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    let i
+    while ((i = buffer.indexOf('\n')) >= 0) { flush(buffer.slice(0, i)); buffer = buffer.slice(i + 1) }
+  }
+  flush(buffer + decoder.decode())
+}
+
 /** Load a path, keep the last good value while refreshing, and poll only while the tab is visible. */
 export function useApi(path, { poll } = {}) {
   const [state, set] = useState({ data: null, error: null, loading: true })

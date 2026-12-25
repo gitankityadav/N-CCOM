@@ -599,8 +599,9 @@ def generate_with_tools(
                         result = {"error": "The authorized tool failed. No operational action was performed."}
                         label = f"{name} unavailable"
                     invoked.append(label)
+                # Gemini accepts only the roles user and model; a function response is sent as user.
                 contents.append(types.Content(
-                    role="tool",
+                    role="user",
                     parts=[_function_response_part(types, call, name, result)],
                 ))
 

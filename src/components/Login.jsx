@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react'
 import {HeartPulse,ChevronRight} from 'lucide-react'
 import EcgLine from './EcgLine'
+import BrandLogo from './BrandLogo'
 
 /* Compass emblem: counter-rotating rings, a pulsing core and a needle that seeks north. */
 function CompassArt(){
@@ -48,7 +49,7 @@ export default function Login({onEnter}){
     <div className="login-stage" onPointerMove={tilt} onPointerLeave={reset}>
       <form className="login-card" ref={card} onSubmit={submit}>
         <div className="login-glare"/>
-        <img className="login-company-logo" src="/tcs-logo.png" alt="Tata Consultancy Services"/>
+        <BrandLogo className="login-company-logo"/>
         <div className="eyebrow">TATA CONSULTANCY SERVICES · HEALTHCARE GIS COMMAND CENTER</div>
         <h1><span className="grad-text">Care Compass</span></h1>
         <EcgLine className="login-ecg"/>

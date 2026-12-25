@@ -549,3 +549,186 @@ def test_caller_address_trusts_forwarding_headers_only_from_this_computer():
     assert caller_address(req("127.0.0.1", {"cf-connecting-ip": "203.0.113.5", "x-forwarded-for": "10.0.0.1"})) == "203.0.113.5"
     assert caller_address(req("127.0.0.1", {})) == "127.0.0.1"
     assert caller_address(req("203.0.113.9", {"x-forwarded-for": "127.0.0.1"})) == "203.0.113.9"
+
+
+# ---------- Sarah: coordinator for the care agents H1-H6 ----------
+def _unrecovered_missed(db):
+    return db("""SELECT s.patient_id,s.session_id FROM therapy_sessions s JOIN patients p USING (patient_id) WHERE p.hospital_id=%s AND s.session_status='Missed' AND p.discharge_status<>'Discharged'
+        AND NOT EXISTS (SELECT 1 FROM cc_workflow_runs w WHERE w.workflow='MISSED_THERAPY' AND w.subject_id=s.session_id AND w.status IN ('running','awaiting_approval','completed'))
+        ORDER BY s.scheduled_datetime_utc DESC LIMIT 1""", (H,))[0]
+
+
+def test_sarah_plans_from_rules_and_respects_roles(api):
+    p = api("coordinator", "POST", "/sarah/plan", {"text": "Full care review for PAT000123"}).json()
+    assert p["route"]["method"] == "rules" and [a["id"] for a in p["agents"]] == ["H2", "H3", "H1", "H4", "H6", "H5"] and p["patient_id"] == "PAT000123"
+    n = api("nurse", "POST", "/sarah/plan", {"text": "Find a nurse and check the risk"}).json()
+    assert {a["id"]: a["permitted"] for a in n["agents"]} == {"H1": True, "H6": False}
+    for who in ("biomed", "logistics", "admin", "vendor", "command"):
+        assert api(who, "POST", "/sarah/plan", {"text": "risk"}).status_code == 403
+    assert api(None, "POST", "/sarah/plan", {"text": "risk"}).status_code == 401
+    assert api("coordinator", "POST", "/sarah/run", {"text": "x y", "agents": ["M1"]}).status_code == 422
+    assert api("coordinator", "POST", "/sarah/run", {"text": "x y", "agents": ["H1"], "extra": 1}).status_code == 422
+
+
+def test_sarah_runs_all_six_care_agents_with_evidence_audit_and_an_approval_path(api, db):
+    s = _unrecovered_missed(db)
+    r = api("coordinator", "POST", "/sarah/run", {"text": f"Full care review for {s['patient_id']}", "agents": ["H1", "H2", "H3", "H4", "H5", "H6"]})
+    assert r.status_code == 200, r.text
+    r = r.json()
+    steps = {x["id"]: x for x in r["steps"]}
+    assert list(steps) == ["H2", "H3", "H1", "H4", "H6", "H5"]
+    for a, x in steps.items():
+        assert x["status"] in ("completed", "degraded"), (a, x)
+        assert x["summary"] and x["evidence"] and x["step_id"]
+    assert steps["H4"]["reasoning"] is None and steps["H1"]["reasoning"]["status"] == "not_configured"  # rules-only agent; no Gemini in tests, and it says so
+    assert any(h["to"] == ["H5"] for h in r["handoffs"]) and any(e["source"] in ("H1", "H6") for e in steps["H5"]["evidence"])
+    rows_ = db("SELECT agent_id,title FROM cc_agent_steps WHERE step_id=ANY(%s)", ([x["step_id"] for x in steps.values()],))
+    assert sorted(x["agent_id"] for x in rows_) == sorted(steps) and all(x["title"].startswith("Sarah: ") for x in rows_)
+    assert db("SELECT count(*) n FROM audit_log WHERE action='SARAH_REQUEST' AND new_value::text LIKE %s", (f"%{r['request_id']}%",))[0]["n"] == 1
+    assert db("SELECT count(*) n FROM audit_log WHERE action='AGENT_RUN' AND new_value::text LIKE %s", (f"%{r['request_id']}%",))[0]["n"] == 6
+    ap = r["approval"]
+    assert ap["workflow"] == "MISSED_THERAPY" and ap["session_id"] == s["session_id"] and ap["can_start"]
+    d = begin(api, "coordinator", "MISSED_THERAPY", session_id=ap["session_id"])  # Sarah only offers it; the existing workflow and its gates take over
+    assert d["status"] == "awaiting_approval"
+    again = api("coordinator", "POST", "/sarah/run", {"text": "next", "patient_id": s["patient_id"], "agents": ["H2"]}).json()
+    assert not again["approval"] or again["approval"]["session_id"] != s["session_id"]
+
+
+def test_sarah_hands_the_patient_from_h2_to_the_patient_agents(api):
+    r = api("coordinator", "POST", "/sarah/run", {"text": "Find a nurse for the patient with the most missed sessions", "agents": ["H6"]}).json()
+    assert r["handoffs"][0]["from"] == "H2" and r["handoffs"][0]["to"] == ["H6"] and r["patient_id"]
+    assert [x["id"] for x in r["steps"]] == ["H2", "H6"] and all(x["status"] in ("completed", "degraded") for x in r["steps"])
+
+
+def test_sarah_reports_refusals_and_roles_honestly(api, db):
+    other = db("SELECT patient_id FROM patients WHERE hospital_id=%s AND assigned_nurse_id<>'NUR00380' AND discharge_status<>'Discharged' LIMIT 1", (H,))[0]["patient_id"]
+    r = api("nurse", "POST", "/sarah/run", {"text": f"Risk and a nurse for {other}", "agents": ["H1", "H6"]}).json()
+    assert {x["id"]: x["status"] for x in r["steps"]} == {"H1": "refused", "H6": "not_permitted"} and r["approval"] is None
+    assert all(x["message"] for x in r["steps"])
+
+
+def test_sarah_asks_gemini_only_when_no_rule_matches(api, gemini):
+    pick = {**GOOD, "ranked_options": [{"option_id": "H3", "rationale": "The request is about equipment at home."}]}
+    with patch.object(ai, "generate_structured", return_value=json.dumps(pick)) as call:
+        a = api("coordinator", "POST", "/sarah/plan", {"text": "Is the kit at home OK for Mrs Lopez?"}).json()
+        b = api("coordinator", "POST", "/sarah/plan", {"text": "What is the risk for PAT000123?"}).json()
+    assert a["route"]["method"] == "gemini" and [x["id"] for x in a["agents"]] == ["H3"] and call.call_count == 1
+    assert b["route"]["method"] == "rules"
+
+
+def test_sarah_without_gemini_says_it_cannot_interpret_unmatched_requests(api):
+    r = api("coordinator", "POST", "/sarah/plan", {"text": "Is the kit at home OK for Mrs Lopez?"}).json()
+    assert r["route"]["method"] == "none" and r["agents"] == [] and "not configured" in r["route"]["why"]
+
+
+# ---------- Head Nurse oversight: every nurse and the patients under them ----------
+def _away_nurse(db):
+    """A nurse at another hospital whose active caseload has a missed session."""
+    return db("""SELECT a.nurse_id,n.hospital_id FROM nurse_patient_assignment a JOIN nurses n USING (nurse_id) JOIN patients p USING (patient_id) JOIN therapy_sessions s USING (patient_id)
+                 WHERE a.active_status AND n.hospital_id<>%s AND p.discharge_status<>'Discharged' AND s.session_status='Missed' AND s.scheduled_datetime_utc<NOW()
+                 GROUP BY 1,2 ORDER BY count(*) DESC,1 LIMIT 1""", (H,))[0]
+
+
+def test_head_nurse_oversees_every_nurse_and_their_patients_while_nurses_keep_their_own(api, db):
+    away = db("SELECT patient_id FROM patients WHERE hospital_id<>%s AND discharge_status<>'Discharged' LIMIT 1", (H,))[0]["patient_id"]
+    me = api("headnurse", "GET", "/me").json()
+    assert me["scope"] == "nursing" and me["network"] and me["names"]
+    p = api("headnurse", "GET", f"/patients/{away}")
+    assert p.status_code == 200 and p.json()["patient"]["name"] != away  # names stay visible to the Head Nurse
+    assert api("headnurse", "POST", "/agents/H1/run", {"patient_id": away}).status_code == 200
+    assert api("coordinator", "GET", f"/patients/{away}").status_code == 404  # the coordinator keeps one hospital
+    assert api("nurse", "GET", f"/patients/{away}").status_code == 404
+    assert {p["assigned_nurse_id"] for p in api("nurse", "GET", "/patients").json()["rows"]} == {"NUR00380"}
+    w = api("headnurse", "GET", "/workforce").json()
+    assert len({r["hospital_id"] for r in w["rows"]}) > 1 and len(w["rows"]) == db("SELECT count(*) n FROM nurses")[0]["n"]
+    assert all("missed_30d" in r and "done_30d" in r for r in w["rows"]) and w["hospitals"] and w["scope"] == "All hospitals"
+    one_site = api("headnurse", "GET", "/workforce?hospital_id=HOSP0066").json()
+    assert one_site["rows"] and {r["hospital_id"] for r in one_site["rows"]} == {"HOSP0066"}
+    assert api("coordinator", "GET", "/workforce").status_code == api("nurse", "GET", "/workforce").status_code == 403  # workforce is the Head Nurse's screen
+    home = api("headnurse", "GET", "/home").json()
+    assert home["kpis"][0]["value"] == db("SELECT count(*) n FROM patients WHERE discharge_status<>'Discharged'")[0]["n"]
+
+
+def test_h2_and_h3_review_one_nurses_caseload_within_scope(api, db):
+    n = _away_nurse(db)
+    r = api("headnurse", "POST", "/agents/H2/run", {"nurse_id": n["nurse_id"]})
+    assert r.status_code == 200, r.text
+    out = r.json()["output"]
+    mine = {x["patient_id"] for x in db("SELECT patient_id FROM nurse_patient_assignment WHERE nurse_id=%s AND active_status", (n["nurse_id"],))}
+    assert n["nurse_id"] in out["summary"] and out["options"] and {o["id"] for o in out["options"]} <= mine
+    h3 = api("headnurse", "POST", "/agents/H3/run", {"nurse_id": n["nurse_id"]}).json()["output"]
+    assert "caseload" in h3["summary"]
+    wide = api("headnurse", "POST", "/agents/H2/run", {}).json()["output"]
+    assert "across all hospitals" in wide["summary"] and any(f.startswith("Nurse ") for f in wide["findings"])
+    assert api("nurse", "POST", "/agents/H2/run", {"nurse_id": n["nurse_id"]}).status_code == 404  # a nurse sees only their own caseload
+    assert api("nurse", "POST", "/agents/H2/run", {"nurse_id": "NUR00380"}).status_code == 200
+    assert api("coordinator", "POST", "/agents/H2/run", {"nurse_id": n["nurse_id"]}).status_code == 404  # outside the coordinator's hospital
+    assert api("headnurse", "POST", "/agents/H1/run", {"patient_id": next(iter(mine)), "nurse_id": n["nurse_id"]}).status_code == 422
+    nurse_view = api("nurse", "POST", "/agents/H2/run", {}).json()["output"]
+    assert {o["id"] for o in nurse_view["options"]} <= {x["patient_id"] for x in db("SELECT patient_id FROM nurse_patient_assignment WHERE nurse_id='NUR00380' AND active_status")}
+
+
+def test_sarah_lets_the_head_nurse_review_any_nurses_caseload(api, db):
+    n = _away_nurse(db)
+    plan = api("headnurse", "POST", "/sarah/plan", {"text": f"How is nurse {n['nurse_id']} doing with their patients' treatment?"}).json()
+    assert plan["nurse_id"] == n["nurse_id"] and [a["id"] for a in plan["agents"]] == ["H2", "H3", "H1"]
+    r = api("headnurse", "POST", "/sarah/run", {"text": f"Full care review for nurse {n['nurse_id']}", "agents": list("H1 H2 H3 H4 H5 H6".split())})
+    assert r.status_code == 200, r.text
+    r = r.json()
+    mine = {x["patient_id"] for x in db("SELECT patient_id FROM nurse_patient_assignment WHERE nurse_id=%s AND active_status", (n["nurse_id"],))}
+    assert r["nurse_id"] == n["nurse_id"] and r["patient_id"] in mine
+    assert r["handoffs"][0]["from"] == "Sarah" and n["nurse_id"] in r["handoffs"][0]["what"] and r["handoffs"][1]["from"] == "H2"
+    assert all(s["status"] in ("completed", "degraded") for s in r["steps"]), r["steps"]
+    team = api("headnurse", "POST", "/sarah/plan", {"text": "Which nurses' patients missed the most sessions?"}).json()
+    assert [a["id"] for a in team["agents"]][:1] == ["H2"] and "H6" not in [a["id"] for a in team["agents"]]
+    assert [a["id"] for a in api("headnurse", "POST", "/sarah/plan", {"text": "Find a nurse for the patient with the most missed sessions"}).json()["agents"]] == ["H2", "H6"]
+    denied = api("nurse", "POST", "/sarah/run", {"text": f"Review nurse {n['nurse_id']}", "agents": ["H2"]})
+    assert denied.status_code == 404
+
+
+# ---------- Sarah: patient id in, every care agent engaged, current status out ----------
+def test_sarah_engages_every_care_agent_for_a_named_patient_and_reports_the_current_stage(api, db):
+    pid = db("""SELECT p.patient_id FROM patients p JOIN therapy_episodes e USING (patient_id) WHERE p.hospital_id=%s AND p.discharge_status<>'Discharged' AND e.status='Active'
+                ORDER BY p.patient_id LIMIT 1""", (H,))[0]["patient_id"]
+    plan = api("headnurse", "POST", "/sarah/plan", {"text": pid}).json()
+    assert [a["id"] for a in plan["agents"]] == ["H2", "H3", "H1", "H4", "H6", "H5"] and pid in plan["route"]["why"]
+    r = api("headnurse", "POST", "/sarah/run", {"text": pid, "agents": [a["id"] for a in plan["agents"]]}).json()
+    st = r["status"]
+    assert st["patient_id"] == pid and st["stages"] == ["In care", "Care plan", "Therapy", "Recovery and follow-up", "Discharged"] and 1 <= st["at"] <= 5
+    assert st["label"] and st["detail"] and st["tone"] and st["next_action"] and "rules" in st["basis"]
+    facts = {f["label"]: f["value"] for f in st["facts"]}
+    assert {"Care status", "Nurse", "Care plan", "Sessions", "Risk priority", "Eligibility", "Home devices"} <= set(facts)
+    done = db("SELECT count(*) n FROM therapy_sessions WHERE patient_id=%s AND session_status='Completed'", (pid,))[0]["n"]
+    assert facts["Sessions"].startswith(f"{done} completed")
+    assert st["links"][0] == {"label": "Open patient record", "screens": ["patients", "care-plans"], "params": {"patient": pid}}
+    for link in st["links"][1:]:
+        assert api("headnurse", "GET", f"/workflows/{link['params']['run']}").status_code == 200
+    gone = db("SELECT patient_id FROM patients WHERE hospital_id=%s AND discharge_status='Discharged' LIMIT 1", (H,))[0]["patient_id"]
+    g = api("coordinator", "POST", "/sarah/run", {"text": gone, "agents": ["H2", "H3", "H1", "H4", "H6", "H5"]}).json()
+    assert g["status"]["at"] == 5 and g["status"]["label"] == "Discharged"
+    away = db("SELECT patient_id FROM patients WHERE hospital_id<>%s LIMIT 1", (H,))[0]["patient_id"]
+    assert api("coordinator", "POST", "/sarah/run", {"text": away, "agents": ["H1", "H2"]}).json()["status"] is None  # refused agents give no status
+
+
+def test_sarah_streams_each_agent_as_it_is_engaged(api, db):
+    pid = db("SELECT patient_id FROM patients WHERE assigned_nurse_id='NUR00380' AND discharge_status<>'Discharged' ORDER BY patient_id LIMIT 1")[0]["patient_id"]
+    r = api("nurse", "POST", "/sarah/run/stream", {"text": f"Status of {pid}", "agents": ["H1", "H2", "H3", "H4", "H5", "H6"]})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
+    events = [json.loads(x) for x in r.text.splitlines() if x]
+    assert events[-1]["event"] == "result" and events[-1]["data"]["status"]["patient_id"] == pid
+    seen = [(e["id"], e["status"]) for e in events if e["event"] == "step"]
+    assert ("H6", "not_permitted") in seen  # the nurse role does not use H6, and Sarah says so first
+    for a in ("H2", "H3", "H1", "H4", "H5"):
+        mine = [s for i, s in seen if i == a]
+        assert mine[0] == "running" and mine[-1] in ("checked", "degraded", "completed", "reasoning"), (a, mine)
+    order = [i for i, s in seen if s == "running"]
+    assert order == ["H2", "H3", "H1", "H4", "H5"]
+    assert api("biomed", "POST", "/sarah/run/stream", {"text": pid, "agents": ["H1"]}).status_code == 403
+    assert api("nurse", "POST", "/sarah/run/stream", {"text": "x y", "agents": ["M1"]}).status_code == 422
+
+
+def test_sarah_status_wording_engages_every_agent_and_hands_over_a_patient(api):
+    plan = api("coordinator", "POST", "/sarah/plan", {"text": "Current status of the patient with the most missed sessions"}).json()
+    assert [a["id"] for a in plan["agents"]] == ["H2", "H3", "H1", "H4", "H6", "H5"]
+    r = api("coordinator", "POST", "/sarah/run", {"text": "Current status of the patient with the most missed sessions", "agents": [a["id"] for a in plan["agents"]]}).json()
+    assert r["handoffs"][0]["from"] == "H2" and r["status"]["patient_id"] == r["patient_id"]

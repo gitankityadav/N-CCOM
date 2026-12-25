@@ -67,7 +67,8 @@ Evidence: **B** browser test, **A** API or backend test, **S** security probe, *
 | Vertex AI connection | Implemented but awaiting external credentials | Settings and readiness check only |
 | Five workflows with human decisions | Fully implemented and verified | B, A |
 | Agent swarm, atlas, activity timeline | Fully implemented and verified | B |
-| Ask Care Compass | Implemented but awaiting external credentials | Rules answers: B. Tool use: stand-in |
+| Copilot (formerly Ask Care Compass): floating icon and Copilot screen | Fully implemented and verified | B, A. Gemini tool use checked live on Windows for all seven roles that have it |
+| Sarah: coordinator for the care agents H1 to H6, floating icon | Fully implemented and verified | B, A. Each agent, a full H1 to H6 review, the H2 handoff and the approval offer checked live with Gemini on Windows |
 | Clinical Documentation agent | Not implemented | Future scope in the simulation |
 
 ## Maps and insight

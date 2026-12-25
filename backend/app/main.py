@@ -23,6 +23,7 @@ from app.routes.sarah_copilot import router as sarah_copilot_router
 from app.h1.api import router as h1_router
 from app.command.admin import router as admin_router
 from app.command.api import router as command_router
+from app.command.sarah import router as sarah_router
 from app.command.core import audit
 from app.command.startup import prepare
 from app.security import HardeningMiddleware, throttle
@@ -118,6 +119,7 @@ app.add_middleware(
 )
 
 app.include_router(command_router)
+app.include_router(sarah_router)
 app.include_router(admin_router)
 app.include_router(data_router)
 app.include_router(mutations_router)

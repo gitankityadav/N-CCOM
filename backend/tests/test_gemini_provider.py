@@ -326,7 +326,7 @@ class GeminiIntegrationTests(unittest.TestCase):
             {"role": "user", "content": "Any open alerts?"},
         ])
         function_response = types.Content(
-            role="tool",
+            role="user",
             parts=[types.Part.from_function_response(
                 name="search_care_compass_data",
                 response={"result": {"count": 2}},
@@ -335,7 +335,7 @@ class GeminiIntegrationTests(unittest.TestCase):
 
         self.assertEqual(len(config.tools[0].function_declarations), 1)
         self.assertEqual(history[0].role, "user")
-        self.assertEqual(function_response.role, "tool")
+        self.assertEqual(function_response.role, "user")  # Gemini rejects any role other than user or model
 
     def test_function_call_runs_only_backend_tool_then_returns_final_text(self):
         call = SimpleNamespace(name="search_care_compass_data", args={"dataset": "patient_alerts"})
@@ -361,6 +361,7 @@ class GeminiIntegrationTests(unittest.TestCase):
         self.assertEqual(executed, [("search_care_compass_data", {"dataset": "patient_alerts"})])
         self.assertEqual(invoked, ["Care Compass records: open patient risks"])
         self.assertEqual(client.calls[1]["contents"][-1]["parts"][0]["function_response"]["result"]["count"], 2)
+        self.assertEqual(client.calls[1]["contents"][-1]["role"], "user")  # "tool" is rejected by Gemini with 400 INVALID_ARGUMENT
         self.assertTrue(client.closed)
 
     def test_sequential_tool_calls_feed_each_verified_result_back_to_model(self):

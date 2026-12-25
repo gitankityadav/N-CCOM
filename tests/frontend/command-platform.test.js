@@ -38,3 +38,18 @@ test('buttons act: no empty handler, dead link or placeholder text', () => {
 test('agent activity is never simulated in the browser', () => {
   assert.doesNotMatch(all, /Math\.random/)
 })
+test('explain mode has a brief for every screen and every persona scope', () => {
+  const help = read('src/command/explain.js')
+  const screens = help.slice(help.indexOf('export const SCREEN_HELP'), help.indexOf('/** Header, side bar'))
+  for (const id of new Set(Object.values(policy.screens).flat())) assert.match(screens, new RegExp(`['\\s]${id}'?: \\[`), `${id} has no explain text`)
+  const scopes = help.slice(help.indexOf('export const EXPLAIN'), help.indexOf('/** Purpose'))
+  for (const p of Object.values(policy.personas)) assert.match(scopes, new RegExp(`\\b${p.scope}: '`), `${p.scope} has no explain text`)
+  assert.match(app, /data-explain="explain"/)
+  assert.doesNotMatch(app, /panel === 'explain'/)  // the old static panel is replaced by explain mode
+})
+test('Sarah shows each care agent as it is engaged and links to the patient', () => {
+  const sarah = read('src/command/Sarah.jsx')
+  assert.match(sarah, /stream\('\/sarah\/run\/stream'/)
+  assert.match(sarah, /StatusCard/)
+  assert.match(read('src/command/screens/care.jsx'), /params\?\.patient/)
+})

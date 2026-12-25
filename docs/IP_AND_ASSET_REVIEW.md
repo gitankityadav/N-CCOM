@@ -7,7 +7,7 @@ An engineering review, not legal advice. It does not guarantee that the applicat
 | Original code and dataset | Your handover | Kept. The handover has no licence file. **Decide:** confirm who owns it and add one |
 | New code, `src/command`, `backend/app/command` | Written for this project | No code was copied from the simulation |
 | Simulation design | care-compass-md.vercel.app | Layout ideas and features were followed; assets and source were not copied. **Decide:** confirm that you own the design |
-| TCS logo (`public/tcs-logo.*`) | Handover | A trademark. Shown only in the original interface. The new interface uses an original compass mark. **Decide:** confirm permission, or remove it |
+| TCS logo (`public/brand/tcs-logo.jpg`) | Supplied by the project owner for the TCS-branded interface; the black-and-white rendition from Wikimedia Commons, file "TCS Logo (cropped).jpg", marked public domain there | A trademark. Shown unaltered in both interfaces through `src/components/BrandLogo.jsx`. The older colour files `public/tcs-logo.*` are no longer referenced. **Decide:** confirm TCS brand approval before any external use |
 | `hospital-operations-background.png`, `patient-anatomy-model.png` | Handover | Embedded metadata says they were made with ChatGPT image tools. **Decide:** check the account’s terms and your policy on generated images |
 | `sarah_robot.png`, `copilot-nurse.svg` | Handover | No source information. **Decide:** confirm origin and rights |
 | Reference documents in `docs/reference` | Handover | Kept unchanged. **Decide:** remove before sharing outside if internal |

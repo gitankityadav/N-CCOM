@@ -6,7 +6,7 @@ NCCOM works without any AI key. Every agent first computes a deterministic, rule
 
 24 agents are registered. **17** use rules + Gemini (C1, H1, H2, H3, H5, H6, M2, M3, M4, M5, M6, S1, S2, S3, S4, S5, S6). **7** are rules only by design (C2, C3, C4, C5, C6, H4, M1). The Agent atlas screen shows this per agent, and every result says whether Gemini answered, came from the cache, or fell back to rules ("Rules only"). A rule-based result is never labelled as Gemini.
 
-In the nurse-matching workflow (missed therapy), H6 ranks the eligible nurses with Gemini and H5 prepares the recovery plan with Gemini; the Head Nurse approves any change of nurse. Sarah (Ask Care Compass) answers with Gemini using read-only agent tools when Gemini is available, otherwise with rules, and labels which.
+In the nurse-matching workflow (missed therapy), H6 ranks the eligible nurses with Gemini and H5 prepares the recovery plan with Gemini; the Head Nurse approves any change of nurse. Copilot (formerly Ask Care Compass) answers with Gemini using read-only agent tools when Gemini is available, otherwise with rules, and labels which. Sarah coordinates the care agents H1 to H6: rules decide which agents a request needs (Gemini only when no rule matches), and each agent then gives its own Gemini reasoning, labelled with its real status.
 
 ## Choose one provider
 

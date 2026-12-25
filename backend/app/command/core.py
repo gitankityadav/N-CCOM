@@ -98,9 +98,9 @@ def scope_hospital(cur, actor: dict) -> str | None:
         return hospital
     scope = load_policy().get("personas", {}).get(role, {}).get("scope")
     if scope == "hospital":
-        # The existing Head Nurse account predates hospitalId and works from the demonstration home site.
         return actor.get("hospitalId") or HOME_HOSPITAL
-    if scope == "network":
+    if scope in ("network", "nursing"):
+        # "nursing": the Head Nurse oversees every nurse and every patient under them, with names visible.
         return None
     raise HTTPException(403, {"error": "Your role does not have access to the command platform."})
 
@@ -122,6 +122,23 @@ def assert_patient(cur, actor: dict, patient_id: str) -> dict:
     if not row:  # same answer for unknown and out-of-scope, so ids cannot be probed
         raise HTTPException(404, {"error": "Patient not found in your scope."})
     return row
+
+
+def assert_nurse(cur, actor: dict, nurse_id: str) -> dict:
+    """A nurse record the actor may oversee: a clinical nurse only themselves, others the nurses in their scope."""
+    if role_of(actor) == "Nurse" and nurse_id != actor.get("nurseId"):
+        raise HTTPException(404, {"error": "Nurse not found in your scope."})
+    hospital = scope_hospital(cur, actor)
+    row = one(cur, "SELECT n.*,h.hospital_name FROM nurses n JOIN hospitals h USING (hospital_id) WHERE n.nurse_id=%s AND (%s::text IS NULL OR n.hospital_id=%s)",
+              (nurse_id, hospital, hospital))
+    if not row:
+        raise HTTPException(404, {"error": "Nurse not found in your scope."})
+    return row
+
+
+def caseload_filter(nurse_id: str, alias: str = "p") -> tuple[str, list]:
+    """SQL predicate for the patients actively assigned to one nurse."""
+    return (f"EXISTS (SELECT 1 FROM nurse_patient_assignment xa WHERE xa.patient_id={alias}.patient_id AND xa.nurse_id=%s AND xa.active_status)", [nurse_id])
 
 
 def assert_hospital(cur, actor: dict, hospital_id: str | None) -> None:

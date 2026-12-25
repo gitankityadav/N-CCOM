@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Bot, Play, Send } from 'lucide-react'
+import { Bot, Play } from 'lucide-react'
 import { ago, call, ms, post, useApi, words } from '../api'
 import { Badge, Btn, Card, Dl, Empty, Field, Load, Modal, Notice, Page, SearchBox, Select, Tabs, useApp, PRESETS } from '../ui'
 import { Output } from './workflows'
+import { COPILOT, CopilotChat } from '../Copilot'
 
 const LABEL = { patient_id: 'Patient id', device_id: 'Device id', hospital_id: 'Hospital id', session_id: 'Session id', ticket_id: 'Ticket id', recall_case_id: 'Recall id', run_id: 'Workflow id', text: 'Request', preset: 'Weather source' }
 const HINT = { patient_id: 'PAT000000', device_id: 'DEV000000', hospital_id: 'HOSP0000', run_id: 'RUN-…', text: 'Describe the request' }
@@ -58,17 +59,6 @@ export function Swarm() {
       <Card title="Stream" sub="Newest first">{steps.length ? <ul className="log">{[...steps].reverse().map(s => <li key={s.step_id}><code>{s.agent_id}</code><div><b>{s.title}</b> <Badge value={s.status} /><p>{s.summary}</p><button type="button" className="link" onClick={() => go('workflows', { run: s.run_id })}>{s.run_title}</button> <small>{ago(s.started_at)}</small></div></li>)}</ul> : <Empty>No recorded step in your scope.</Empty>}</Card></div>}</Load></Page>
 }
 
-const ASK = { default: ['What is waiting for a decision?', 'Which devices are not ready?', 'Are any recalls open?'], 'Logistics Manager': ['Which stock is below the reorder point?', 'Are any shipments delayed?', 'What is the weather risk for deliveries?'], 'Vendor Service Manager': ['Which work orders are close to their SLA?', 'Which recalls are open?', 'Which devices are likely to fail?'], 'Patient Care Coordinator': ['Which sessions were missed?', 'Are any visits at risk from weather?', 'What is waiting for a decision?'], Administrator: ['How many workflows are running?', 'Are there data quality problems?', 'What does the audit record show?'] }
-export function Ask() {
-  const { me, go } = useApp(), [log, setLog] = useState([]), [text, setText] = useState(''), [busy, setBusy] = useState(false), end = useRef(null)
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [log, busy])
-  const ask = async question => {
-    if (!question.trim() || busy) return
-    const history = log.filter(m => m.text).slice(-6).map(m => ({ role: m.me ? 'user' : 'assistant', content: m.text })); setLog(l => [...l, { me: true, text: question }]); setText(''); setBusy(true)
-    try { const r = await post('/ask', { question, history }); setLog(l => [...l, { text: r.answer, ...r }]) } catch (e) { setLog(l => [...l, { error: e.message }]) } finally { setBusy(false) }
-  }
-  return <Page title="Ask Care Compass" sub="Answers come from agents reading records you are allowed to see"><div className="split"><Card className="chat"><div className="msgs">{!log.length && <Empty>Ask about decisions, devices, recalls, work orders, supplies or visits. Add a patient or device id for one record.</Empty>}
-    {log.map((m, i) => m.me ? <div key={i} className="msg me">{m.text}</div> : m.error ? <Notice key={i} tone="red">{m.error}</Notice> : <div key={i} className="msg"><p className="pre">{m.text}</p>{m.note && <small>{m.note}</small>}<div className="row wrap"><Badge tone={m.mode === 'gemini' ? 'blue' : 'grey'}>{m.mode === 'gemini' ? 'Gemini with agent tools' : 'Rules'}</Badge>{m.agents.map((a, k) => <button key={k} type="button" className="chip" onClick={() => go('atlas', { agent: a.agent })}>{a.agent} {a.name}</button>)}</div></div>)}{busy && <div className="msg" role="status">Agents are reading your records</div>}<div ref={end} /></div>
-    <form className="row" onSubmit={e => { e.preventDefault(); ask(text) }}><input aria-label="Your question" value={text} maxLength={600} onChange={e => setText(e.target.value)} placeholder="Ask a question" /><Btn kind="primary" icon={Send} type="submit" busy={busy} disabled={!text.trim()}>Ask</Btn></form></Card>
-    <Card title="Try these" sub="Questions your role can answer"><div className="list try">{(ASK[me.role] || ASK.default).map(s => <button key={s} type="button" disabled={busy} onClick={() => ask(s)}>{s}</button>)}</div><p className="foot">Gemini answers with the agents' read-only tools when it is available; otherwise the rules answer and say so.</p></Card></div></Page>
-}
+// Copilot: the shared conversation lives in ../Copilot.jsx so the floating Copilot panel uses the same one.
+export const Ask = () => <Page title={COPILOT} sub="Answers come from agents reading records you are allowed to see"><CopilotChat /></Page>
+

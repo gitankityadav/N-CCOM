@@ -514,13 +514,13 @@ footer{color:#718198!important}
 .login{background:radial-gradient(ellipse at 18% 30%,#d8f2ef 0,transparent 42%),radial-gradient(ellipse at 85% 75%,#e8e4fb 0,transparent 42%),#f4f7fb!important}
 .login-card{box-shadow:0 22px 70px rgba(30,55,85,.14)!important}.login-card label{color:#52647b!important}.login-card small{color:#74839a!important}
 .compass .ring-line,.compass .tick{stroke:#a6bdca!important}.compass .cardinal{fill:#7890a6!important}
-.company-logo{width:116px;height:auto;object-fit:contain;display:block}.login-company-logo{width:190px;max-width:70%;height:auto;display:block;margin:0 auto 16px;border-radius:8px}
+.company-logo{width:116px;height:auto;object-fit:contain;display:block}.brand-plate .company-logo{width:98px}.login-company-logo{width:190px;max-width:70%;height:auto;display:block;margin:0 auto 16px;border-radius:8px}
 .brand-divider{width:1px;height:38px;background:#dbe3ec;margin:0 4px}
 .iot-device-status{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #cfe5e5;background:#f0faf9;border-radius:14px;margin:6px 0 14px}
 .iot-device-status>div{display:flex;flex-direction:column;gap:4px;flex:1}.iot-device-status b{color:#087f78;font-size:12px;letter-spacing:.08em}.iot-device-status small{color:#62768a}
 .iot-pulse{width:12px;height:12px;border-radius:50%;background:#17a875;box-shadow:0 0 0 6px #17a87520;animation:pulse 1.8s infinite}
 .iot-page .primary{min-height:50px;font-weight:800;letter-spacing:.02em}
-@media(max-width:760px){.company-logo{width:88px}.brand-divider{display:none}.login-company-logo{width:150px}}
+@media(max-width:760px){.company-logo{width:88px}.brand-plate .company-logo{width:72px}.brand-divider{display:none}.login-company-logo{width:150px}}
 
 
 /* Care Compass: high-contrast professional light environment */

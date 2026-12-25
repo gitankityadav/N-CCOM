@@ -437,7 +437,7 @@
       "id": "headnurse",
       "label": "Head Nurse",
       "home": "command-center",
-      "scope": "hospital"
+      "scope": "nursing"
     },
     "Administrator": {
       "id": "admin",

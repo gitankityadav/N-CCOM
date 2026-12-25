@@ -11,7 +11,7 @@ const ICONS = {
 }
 const TITLE = {
   coordination: ['Coordination desk', 'Therapy, visits and recovery plans for your hospital'], 'my-shift': ['My shift', 'Your patients, sessions and devices'], network: ['Network command', 'All hospitals, decisions and risks'],
-  'asset-health': ['Asset health', 'Readiness of every device at your hospital'], service: ['Service & lifecycle', 'Recalls, firmware and service across the installed base'], supply: ['Supply & stock', 'Hubs, stock cover and live deliveries'], 'command-center': ['Command centre', 'Patients, staff and equipment at your hospital'],
+  'asset-health': ['Asset health', 'Readiness of every device at your hospital'], service: ['Service & lifecycle', 'Recalls, firmware and service across the installed base'], supply: ['Supply & stock', 'Hubs, stock cover and live deliveries'], 'command-center': ['Command centre', 'Every nurse, their patients and the equipment, across all hospitals'],
 }
 
 /** One dashboard frame; the content, scope and lower section differ by persona. */

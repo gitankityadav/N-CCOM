@@ -67,7 +67,7 @@ User names and roles: [docs/DEMO_LOGIN_CREDENTIALS.md](docs/DEMO_LOGIN_CREDENTIA
 | Feature | Needs | Without it |
 |---|---|---|
 | First installation | Internet (npm and pip packages) | Cannot install |
-| Gemini reasoning for 17 agents and Ask Care Compass | A Gemini Developer API key or Vertex AI (see [AI_PROVIDER_CONFIGURATION.md](AI_PROVIDER_CONFIGURATION.md)) | Agents use their rules and are labelled "Rules only"; everything else works |
+| Gemini reasoning for 17 agents, Copilot and Sarah | A Gemini Developer API key or Vertex AI (see [AI_PROVIDER_CONFIGURATION.md](AI_PROVIDER_CONFIGURATION.md)) | Agents use their rules and are labelled "Rules only"; everything else works |
 | Weather | Internet (Open-Meteo, no key) | The screen says weather is unavailable and offers clearly labelled demonstration presets |
 | Road distance and drive time | Internet (OSRM demo server, no key) | Labelled straight-line estimates |
 | Map images | Internet (OpenStreetMap tiles) | Positions without the background map |

@@ -201,7 +201,7 @@ def risk():
 def recall():
     # Only the biomedical manager of the device's own hospital may decide the recall plan, so choose one in that scope.
     local = {d["device_id"] for d in ok("GET", "/devices", who="biomed")["rows"]}
-    rows = [r for r in ok("GET", "/recalls", who="vendor")["rows"] if r.get("device_id") in local]
+    rows = [r for r in ok("GET", "/recalls", who="vendor")["rows"] if r.get("device_id") in local and r.get("status") != "Closed"]  # a closed recall cannot be started
     if not rows:
         raise Failed("no open recall at the biomedical manager's hospital")
     rc = next((r for r in rows if r.get("patient_id") or r.get("with_patient")), rows[0])

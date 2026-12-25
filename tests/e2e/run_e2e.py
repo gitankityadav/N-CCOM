@@ -436,6 +436,73 @@ def agents(us):
     expect(n.p.locator(".hud")).to_be_visible()
 
 
+@flow("Copilot and Sarah: icons follow the role, Copilot answers, Sarah engages all six care agents, shows the patient's stage and opens the record")
+def assistants(us):
+    pc, bio, admin = us["coordinator"], us["biomed"], us["admin"]
+    icons = lambda u: [x.get_attribute("aria-label") for x in u.p.locator(".assist .launch").all()]
+    assert icons(pc) == ["Open Copilot", "Open Sarah"] and icons(bio) == ["Open Copilot"] and icons(admin) == [], (icons(pc), icons(bio), icons(admin))
+    bio.btn("Open Copilot", exact=True).click()
+    bio.p.locator("#copilot-panel .list.try button").first.click()
+    expect(bio.p.locator("#copilot-panel .msg:not(.me) .pre").first).to_be_visible(timeout=60000)
+    bio.btn("Close Copilot", exact=True).click()
+    pc.btn("Open Sarah", exact=True).click()
+    pc.p.locator("#sarah-panel .list.try button", has_text="Current status").click()
+    expect(pc.p.locator("#sarah-panel .engage")).to_be_visible(timeout=30000)  # agents appear while they are engaged
+    expect(pc.p.locator("#sarah-panel .pstatus")).to_be_visible(timeout=120000)
+    states = pc.p.locator("#sarah-panel .sstep > details > summary .badge").all_inner_texts()
+    assert len(states) == 6 and all(x.startswith("Done") for x in states), states
+    expect(pc.p.locator("#sarah-panel .handoffs")).to_contain_text("H2")
+    expect(pc.p.locator("#sarah-panel .stages li.now")).to_have_count(1)
+    pid = pc.p.locator("#sarah-panel .pstatus").get_attribute("aria-label").split()[-1]
+    pc.shot("sarah-patient-status")
+    pc.p.locator("#sarah-panel .pstatus .links button", has_text="Open patient record").click()
+    expect(pc.p.locator(".modal")).to_contain_text(pid, timeout=20000)
+    pc.p.keyboard.press("Escape")
+
+
+@flow("Explain mode: click anything on a page to get a brief, without using it, for every screen")
+def explain(us):
+    hn = us["headnurse"]
+    hn.open("command-center")
+    before = hn.p.evaluate("location.hash")
+    hn.btn("Explain", exact=True).click()
+    expect(hn.p.locator(".explain-bar")).to_be_visible()
+    hn.p.locator(".kpi").first.click()
+    pop = hn.p.locator(".explain-pop")
+    expect(pop).to_contain_text("Indicator")
+    assert hn.p.evaluate("location.hash") == before, "a click in explain mode must not navigate"
+    hn.shot("explain-indicator")
+    hn.p.locator('.side [data-screen="workforce"]').click()
+    expect(pop).to_contain_text("Menu item")
+    expect(pop).to_contain_text("Workforce")
+    hn.p.locator('[data-explain="bell"]').click()
+    expect(pop).to_contain_text("Notifications")
+    hn.p.locator(".launch.sarah").click()
+    expect(pop).to_contain_text("Sarah")
+    assert hn.p.locator("#sarah-panel:not([hidden])").count() == 0, "explain mode must not open Sarah"
+    hn.p.keyboard.press("Escape"); hn.p.keyboard.press("Escape")
+    expect(hn.p.locator(".explain-bar")).to_have_count(0)
+    checked = 0
+    for who, u in us.items():  # every persona, every screen it may open
+        u.btn("Explain", exact=True).click()
+        for screen in u.api("/me")["screens"]:
+            u.open(screen)
+            u.p.locator("main h1").first.click()
+            p = u.p.locator(".explain-pop")
+            expect(p).to_be_visible()
+            assert p.locator("header b").inner_text().strip() and len(p.locator("p").first.inner_text()) > 30, (who, screen)
+            checked += 1
+        if who != "headnurse":
+            u.p.keyboard.press("Escape"); u.p.keyboard.press("Escape")
+    assert checked >= 100, checked
+    hn.open("command-center")
+    hn.p.locator(".kpi").first.click()
+    hn.btn("Ask Copilot about this").click()
+    expect(hn.p.locator("#copilot-panel .msg.me")).to_contain_text("Explain", timeout=10000)
+    expect(hn.p.locator(".explain-bar")).to_have_count(0)
+    hn.btn("Close Copilot", exact=True).click()
+
+
 @flow("Network lead: scenario records, what-if, risk monitoring, compliance and audit export")
 def lead(us):
     c = us["command"]
@@ -499,7 +566,7 @@ def flows(b):
     us["admin"].open("admin")
     us["admin"].btn("Refresh demonstration records").click()  # gives a repeated run fresh records
     expect(us["admin"].p.locator(".toast")).to_contain_text("current")
-    for fn in (device_failure, recall, weather, missed, equipment, reject, procurement, gaps, care, maintenance, record_actions, agents, lead, admin, *([password_reset] if "reset" in sys.argv else []), classic):
+    for fn in (device_failure, recall, weather, missed, equipment, reject, procurement, gaps, care, maintenance, record_actions, agents, assistants, explain, lead, admin, *([password_reset] if "reset" in sys.argv else []), classic):
         fn(us)
     errs = {w: u.errors[:4] for w, u in us.items() if u.errors}
     record("No console error or failed request during the flows", not errs, str(errs) if errs else "")

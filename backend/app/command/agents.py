@@ -18,6 +18,7 @@ from app.command import weather
 from app.command.core import (
     CITY, NON_CLOSED_TICKET, OPEN_SHIPMENT, REGION_HUB, assert_hospital, assert_patient, city_point, device, devices, home_zone, km_between,
     one, replacement_options, road_estimate, role_of, routes, rows, scalar, scope_hospital, sla, technician_options, utcnow, zone_point,
+    assert_nurse, caseload_filter, patient_filter,
 )
 from app.permissions import load_policy
 
@@ -28,6 +29,7 @@ class Params(BaseModel):
     patient_id: str | None = Field(None, pattern=r"^PAT\d{6}$")
     device_id: str | None = Field(None, pattern=r"^DEV\d{6}$")
     hospital_id: str | None = Field(None, pattern=r"^HOSP\d{4}$")
+    nurse_id: str | None = Field(None, pattern=r"^NUR\d{4,6}$")
     session_id: str | None = Field(None, pattern=r"^[A-Z0-9-]{3,40}$")
     ticket_id: str | None = Field(None, pattern=r"^[A-Z0-9-]{3,40}$")
     recall_case_id: str | None = Field(None, pattern=r"^[A-Z0-9-]{3,40}$")
@@ -253,30 +255,75 @@ def h2(cur, p, actor) -> Out:
         return Out(summary=f"Adherence {rate}% ({r['done']} of {due} due sessions completed)." if due else "No session has fallen due yet.", evidence=ev.items,
                    findings=[f"{r['missed']} missed", f"{r['overdue']} past due and still marked scheduled"], missing=[] if due else ["No due sessions to measure"],
                    recommendations=["Start missed-therapy recovery."] if r["missed"] else [], data={**r, "adherence": rate})
-    h = _hospital(cur, p, actor)
-    worst = rows(cur, """SELECT s.patient_id,count(*) FILTER (WHERE session_status='Missed') missed,count(*) FILTER (WHERE session_status='Completed') done
-          FROM therapy_sessions s JOIN patients p USING (patient_id) WHERE p.hospital_id=%s AND p.discharge_status<>'Discharged' AND s.scheduled_datetime_utc<NOW()
-          GROUP BY 1 HAVING count(*) FILTER (WHERE session_status='Missed')>0 ORDER BY 2 DESC,3 LIMIT 8""", (h["hospital_id"],))
+    where, params, label = _care_scope(cur, p, actor)
+    worst = rows(cur, f"""SELECT s.patient_id,count(*) FILTER (WHERE session_status='Missed') missed,count(*) FILTER (WHERE session_status='Completed') done
+          FROM therapy_sessions s JOIN patients p USING (patient_id) WHERE {where} AND p.discharge_status<>'Discharged' AND s.scheduled_datetime_utc<NOW()
+          GROUP BY 1 HAVING count(*) FILTER (WHERE session_status='Missed')>0 ORDER BY 2 DESC,3,1 LIMIT 8""", params)
+    findings = [f"{w['patient_id']}: {w['missed']} missed, {w['done']} completed" for w in worst]
+    if p.get("nurse_id"):
+        n = assert_nurse(cur, actor, p["nurse_id"])
+        r = one(cur, f"""SELECT count(DISTINCT p.patient_id) patients,count(s.session_id) FILTER (WHERE s.session_status='Completed') done,
+              count(s.session_id) FILTER (WHERE s.session_status='Missed') missed,
+              count(s.session_id) FILTER (WHERE s.session_status='Missed' AND s.scheduled_datetime_utc>NOW()-INTERVAL '30 days') missed_30d,
+              count(s.session_id) FILTER (WHERE s.session_status='Scheduled' AND s.scheduled_datetime_utc>=NOW()) upcoming
+              FROM patients p LEFT JOIN therapy_sessions s ON s.patient_id=p.patient_id
+              WHERE {where} AND p.discharge_status<>'Discharged'""", params)
+        ev.add("Nurse", f"{n['full_name']} · {n['specialty']} · {n['shift']} · {n['employment_status']}", "nurses", n["nurse_id"])
+        ev.add("Hospital", n["hospital_name"], "nurses", n["nurse_id"])
+        ev.add("Recorded load", f"{n['current_patient_load']} of {n['patient_assignment_capacity']}", "nurses", n["nurse_id"])
+        ev.add("Patients in care assigned", r["patients"], "nurse_patient_assignment", n["nurse_id"])
+        for k, lab in (("done", "Sessions completed to date"), ("missed", "Sessions missed to date"), ("missed_30d", "Missed in the last 30 days"), ("upcoming", "Sessions booked ahead")):
+            ev.add(lab, r[k], "therapy_sessions")
+        summary = (f"{n['full_name']} ({n['nurse_id']}, {n['hospital_name']}): {r['patients']} patient(s) in care; "
+                   f"{r['done']} completed and {r['missed']} missed session(s) to date ({r['missed_30d']} missed in the last 30 days); {len(worst)} patient(s) with missed sessions.")
+        findings = [f"{r['upcoming']} session(s) booked ahead"] + findings
+    else:
+        summary = f"{len(worst)} patient(s) with the most missed sessions {label}."
+        if role_of(actor) != "Nurse":
+            # Oversight view: whose caseloads carry the missed sessions.
+            hs, hp = ("p.hospital_id=%s", [p["hospital_id"]]) if p.get("hospital_id") else patient_filter(cur, actor)
+            by_nurse = rows(cur, f"""SELECT n.nurse_id,n.full_name,h.hospital_name,count(*) missed FROM therapy_sessions s JOIN patients p USING (patient_id)
+                  JOIN nurses n ON n.nurse_id=p.assigned_nurse_id JOIN hospitals h ON h.hospital_id=n.hospital_id
+                  WHERE {hs} AND s.session_status='Missed' AND s.scheduled_datetime_utc>NOW()-INTERVAL '30 days' AND p.discharge_status<>'Discharged'
+                  GROUP BY 1,2,3 ORDER BY 4 DESC,1 LIMIT 5""", hp)
+            for b in by_nurse:
+                ev.add(f"{b['nurse_id']} caseload missed, last 30 days", b["missed"], "therapy_sessions", b["nurse_id"])
+            findings = [f"Nurse {b['full_name']} ({b['nurse_id']}, {b['hospital_name']}): {b['missed']} missed in 30 days" for b in by_nurse] + findings
     for w in worst:
         ev.add(f"{w['patient_id']} missed", w["missed"], "therapy_sessions", w["patient_id"])
-    return Out(summary=f"{len(worst)} patient(s) with the most missed sessions at {h['hospital_name']}.", evidence=ev.items,
-               findings=[f"{w['patient_id']}: {w['missed']} missed, {w['done']} completed" for w in worst], recommendations=["Recover the most recent missed session first."] if worst else [],
+    return Out(summary=summary, evidence=ev.items, findings=findings, recommendations=["Recover the most recent missed session first."] if worst else [],
                options=[option(w["patient_id"], w["patient_id"], f"{w['missed']} missed, {w['done']} completed") for w in worst])
 
 
+def _care_scope(cur, p: dict, actor: dict) -> tuple[str, list, str]:
+    """Patients a care agent looks across when no patient is named: one nurse's caseload, one hospital, or the actor's scope."""
+    if p.get("nurse_id"):
+        n = assert_nurse(cur, actor, p["nurse_id"])
+        where, params = caseload_filter(n["nurse_id"])
+        return where, params, f"in {n['full_name']}'s caseload"
+    if p.get("hospital_id"):
+        return "p.hospital_id=%s", [p["hospital_id"]], f"at {_hospital(cur, p, actor)['hospital_name']}"
+    where, params = patient_filter(cur, actor)
+    if role_of(actor) == "Nurse":
+        return where, params, "in your caseload"
+    h = scope_hospital(cur, actor)
+    return where, params, f"at {_hospital(cur, p, actor)['hospital_name']}" if h else "across all hospitals"
+
+
 def h3(cur, p, actor) -> Out:
-    where, params = "pa.patient_id IS NOT NULL", []
+    label = ""
     if p.get("patient_id"):
         where, params = "pa.patient_id=%s", [p["patient_id"]]
     else:
-        where, params = where + " AND d.hospital_id=%s", [_hospital(cur, p, actor)["hospital_id"]]
+        pw, params, label = _care_scope(cur, p, actor)
+        where = f"pa.patient_id IN (SELECT p.patient_id FROM patients p WHERE {pw})"
     ds, ev = devices(cur, where, params), E()
     issues = [d for d in ds if not d["ready"] or d["open_alarms"]]
     for d in issues[:12]:
         ev.add(f"{d['device_type']} {d['device_id']}", "; ".join(b for b in d["blocks"] if b != "in use by a patient") or f"{d['open_alarms']} open alarm(s)", "medical_devices", d["device_id"])
     if not ev.items:
         ev.add("Patient-assigned devices checked", len(ds), "device_patient_assignment")
-    return Out(summary=f"{len(issues)} of {len(ds)} patient-assigned device(s) need attention.", evidence=ev.items,
+    return Out(summary=f"{len(issues)} of {len(ds)} patient-assigned device(s) need attention{' ' + label if label else ''}.", evidence=ev.items,
                findings=[f"{d['device_id']} with {d['assigned_patient_id']}: {', '.join(b for b in d['blocks'] if b != 'in use by a patient') or 'open alarm'}" for d in issues[:8]],
                recommendations=[f"Report {issues[0]['device_id']} and check for a replacement."] if issues else [], data={"devices": [d["device_id"] for d in issues]})
 
@@ -618,6 +665,7 @@ AGENTS: dict[str, Agent] = {a.id: a for a in [
     _a("S5", "Decision Explanation Support", "SHARED", "hybrid", "Explains why a recommendation was produced.", ("run_id",), ("cc_agent_steps", "cc_approvals"), "Explains recorded evidence only.", s5, tier='light', brief='Explain in plain words why the workflow reached its recommendation, step by step, from the recorded steps.'),
     _a("S6", "Operations Information Assistant", "SHARED", "hybrid", "Answers operational questions from records in the reader's scope.", ("text",), ("agent outputs",), "Read only.", s6, tier='standard', brief='Summarise what needs attention first for this role, from the agent summaries.'),
 ]}
+NURSE_VIEW = ("H2", "H3")  # agents that can look across one nurse's caseload
 REQUIRED = {"C1": "text", "H1": "patient_id", "H4": "patient_id", "H5": "patient_id", "H6": "patient_id", "M1": "device_id", "M5": "device_id", "S5": "run_id"}
 
 
@@ -628,6 +676,10 @@ def authorise(cur, agent_id: str, actor: dict, params: Params) -> dict:
     if agent_id not in load_policy()["agents"].get(role_of(actor), []):
         raise HTTPException(403, {"error": "Your role is not authorised to use this agent."})
     p = params.model_dump(exclude_none=True)
+    if p.get("nurse_id"):
+        if agent_id not in NURSE_VIEW:
+            raise HTTPException(422, {"error": f"{agent_id} does not take a nurse."})
+        assert_nurse(cur, actor, p["nurse_id"])
     need = REQUIRED.get(agent_id)
     if need and not p.get(need):
         raise HTTPException(422, {"error": f"{agent_id} needs {need.replace('_id', '').replace('_', ' ')}."})

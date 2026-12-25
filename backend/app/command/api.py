@@ -15,7 +15,7 @@ from app.auth import get_actor
 from app.command import agents as ag, ai, gaps as gp, routing, weather, workflows as wf
 from app.command.agents import AGENTS, EVIDENCE_ITEMS, Params, failure_risk
 from app.command.core import (
-    CITY, NON_CLOSED_TICKET, OPEN_SHIPMENT, UNIT_FLOOR, ZONES, assert_hospital, assert_patient, audit, campus_metres, city_point, device, devices, home_zone,
+    CITY, HOME_HOSPITAL, NON_CLOSED_TICKET, OPEN_SHIPMENT, UNIT_FLOOR, ZONES, assert_hospital, assert_patient, audit, campus_metres, city_point, device, devices, home_zone,
     new_id, notify, one, patient_filter, person, require_action, require_screen, road_estimate, role_of, routes, rows, scalar, scope_hospital, sees_names, sla,
     technician_options, utcnow, zone_label, zone_point,
 )
@@ -235,11 +235,17 @@ def run_agent(agent_id: str, body: Params, request: Request, explain: bool = Tru
     reasoning = ai.reason(a.id, a.responsibility, data, brief=a.brief, tier=a.tier) if a.reasoning and explain and data["evidence"] else None
     status = "degraded" if reasoning and reasoning["status"] != "available" else "completed"
     with get_db_pool().connection() as conn, conn.cursor(row_factory=dict_row) as cur:
-        cur.execute("INSERT INTO cc_agent_steps(agent_id,title,kind,status,output,reasoning,requested_by,requested_role,hospital_id,patient_id,finished_at,duration_ms) VALUES (%s,%s,'agent',%s,%s,%s,%s,%s,%s,%s,NOW(),%s) RETURNING step_id",
-                    (a.id, f"On demand: {a.name}", status, wf.dumps({**data, "data": {}}), wf.dumps(reasoning) if reasoning else None, actor_label(actor), role_of(actor), hospital, p.get("patient_id"), round((time.time() - t0) * 1000)))
-        step = cur.fetchone()["step_id"]
-        audit(cur, actor, "agent", a.id, "AGENT_RUN", {}, {"step_id": step, "input": {k: v for k, v in p.items() if k != "text"}, "status": status})
+        step = record_agent_step(cur, actor, a, f"On demand: {a.name}", status, data, reasoning, hospital, p, t0)
     return {"agent": {"id": a.id, "name": a.name, "responsibility": a.responsibility, "boundary": a.boundary}, "status": status, "output": data, "reasoning": reasoning, "duration_ms": round((time.time() - t0) * 1000), "step_id": step}
+
+
+def record_agent_step(cur, actor: dict, a, title: str, status: str, data: dict, reasoning: dict | None, hospital: str | None, p: dict, t0: float, extra: dict | None = None) -> int:
+    """Store one agent run outside a workflow and add its audit record. Used by on-demand runs and by Sarah."""
+    cur.execute("INSERT INTO cc_agent_steps(agent_id,title,kind,status,output,reasoning,requested_by,requested_role,hospital_id,patient_id,finished_at,duration_ms) VALUES (%s,%s,'agent',%s,%s,%s,%s,%s,%s,%s,NOW(),%s) RETURNING step_id",
+                (a.id, title, status, wf.dumps({**data, "data": {}}), wf.dumps(reasoning) if reasoning else None, actor_label(actor), role_of(actor), hospital, p.get("patient_id"), round((time.time() - t0) * 1000)))
+    step = cur.fetchone()["step_id"]
+    audit(cur, actor, "agent", a.id, "AGENT_RUN", {}, {"step_id": step, "input": {k: v for k, v in p.items() if k != "text"}, "status": status, **(extra or {})})
+    return step
 
 
 class AskBody(Body):
@@ -470,15 +476,17 @@ def _h_logistics(c, dec):
 
 def _h_head(c, dec):
     h = c.hospital
-    ds = devices(c.cur, "d.hospital_id=%s", (h,))
+    H = (h, h)
+    ds = devices(c.cur, "(%s::text IS NULL OR d.hospital_id=%s)", H)
     split = _device_split(ds)
-    n = rows(c.cur, "SELECT * FROM nurses WHERE hospital_id=%s ORDER BY current_patient_load::float/patient_assignment_capacity DESC", (h,))
-    runs = {r["status"]: r["n"] for r in rows(c.cur, "SELECT status,count(*) n FROM cc_workflow_runs WHERE hospital_id=%s GROUP BY 1", (h,))}
-    pts = scalar(c.cur, "SELECT count(*) FROM patients WHERE hospital_id=%s AND discharge_status<>'Discharged'", (h,))
+    n = rows(c.cur, "SELECT * FROM nurses WHERE (%s::text IS NULL OR hospital_id=%s) ORDER BY current_patient_load::float/patient_assignment_capacity DESC,nurse_id", H)
+    runs = {r["status"]: r["n"] for r in rows(c.cur, "SELECT status,count(*) n FROM cc_workflow_runs WHERE (%s::text IS NULL OR hospital_id=%s) GROUP BY 1", H)}
+    pts = scalar(c.cur, "SELECT count(*) FROM patients WHERE (%s::text IS NULL OR hospital_id=%s) AND discharge_status<>'Discharged'", H)
     g = [x for x in gp.care(c.cur, h) if x["count"] and x["severity"] in ("Critical", "High")]
-    return {"kpis": [kpi("Patients", pts, "in care", "blue", "patients"), kpi("Waiting for you", len(dec), "your decision", "orange", "workflows"), kpi("Serious gaps", len(g), "critical or high", "red", "care-gaps"), kpi("Equipment ready", f"{round(100 * (split[0]['value'] + split[1]['value']) / max(1, len(ds)))}%", f"{len(ds)} devices", "navy", "tracker")],
-            "charts": [{"type": "donut", "title": "Workflows", "sub": "This hospital", "center": sum(runs.values()), "unit": "started", "parts": [part("Waiting for a person", runs.get("awaiting_approval", 0), "orange"), part("Running", runs.get("running", 0), "blue"), part("Completed", runs.get("completed", 0), "teal"), part("Stopped", runs.get("failed", 0) + runs.get("rejected", 0), "red")]},
-                       {"type": "bars", "title": "Staffing load", "sub": "Patients against capacity", "max": 1, "bars": [{"label": x["full_name"], "value": x["current_patient_load"] / x["patient_assignment_capacity"], "text": f"{x['current_patient_load']}/{x['patient_assignment_capacity']}", "tone": "red" if x["current_patient_load"] >= x["patient_assignment_capacity"] else "teal"} for x in n[:6]]},
+    where = "This hospital" if h else "All hospitals"
+    return {"kpis": [kpi("Patients", pts, f"in care · {len(n)} nurses", "blue", "patients"), kpi("Waiting for you", len(dec), "your decision", "orange", "workflows"), kpi("Serious gaps", len(g), "critical or high", "red", "care-gaps"), kpi("Equipment ready", f"{round(100 * (split[0]['value'] + split[1]['value']) / max(1, len(ds)))}%", f"{len(ds)} devices", "navy", "tracker")],
+            "charts": [{"type": "donut", "title": "Workflows", "sub": where, "center": sum(runs.values()), "unit": "started", "parts": [part("Waiting for a person", runs.get("awaiting_approval", 0), "orange"), part("Running", runs.get("running", 0), "blue"), part("Completed", runs.get("completed", 0), "teal"), part("Stopped", runs.get("failed", 0) + runs.get("rejected", 0), "red")]},
+                       {"type": "bars", "title": "Staffing load", "sub": "Patients against capacity" + ("" if h else ", highest across all hospitals"), "max": 1, "bars": [{"label": x["full_name"], "value": x["current_patient_load"] / x["patient_assignment_capacity"], "text": f"{x['current_patient_load']}/{x['patient_assignment_capacity']}", "tone": "red" if x["current_patient_load"] >= x["patient_assignment_capacity"] else "teal"} for x in n[:6]]},
                        {"type": "donut", "title": "Device readiness", "sub": "All device types", "center": split[0]["value"], "unit": "available", "parts": split}],
             "needs": dec + [need(x["title"], f"{x['count']} found · {x['evidence'][0]['label']}", "red", "care-gaps", "Review") for x in g]}
 
@@ -600,7 +608,7 @@ def _advice(c: Ctx, hospital_id: str, preset) -> tuple[list[dict], str | None]:
 @router.get("/visits")
 def visits(c: Ctx = C, preset: Preset | None = None):
     require_screen(c.actor, "visits", "field-phone", "my-shift", "command-center")
-    r, err = _advice(c, c.hospital, preset)
+    r, err = _advice(c, c.hospital or HOME_HOSPITAL, preset)
     return {"rows": r, "weather_error": err, "preset": preset}
 
 
@@ -612,11 +620,11 @@ class VisitBody(Body):
 @router.post("/visits/{session_id}/decision")
 def visit_decision(session_id: str, body: VisitBody, c: Ctx = C):
     require_action(c.actor, "visit_update")
-    s = one(c.cur, "SELECT patient_id FROM therapy_sessions WHERE session_id=%s", (session_id,))
+    s = one(c.cur, "SELECT s.patient_id,p.hospital_id FROM therapy_sessions s JOIN patients p USING (patient_id) WHERE s.session_id=%s", (session_id,))
     if not s:
         raise HTTPException(404, {"error": "Session not found."})
     assert_patient(c.cur, c.actor, s["patient_id"])
-    v = next((x for x in _advice(c, c.hospital, body.preset)[0] if x["session_id"] == session_id), None)
+    v = next((x for x in _advice(c, c.hospital or s["hospital_id"], body.preset)[0] if x["session_id"] == session_id), None)
     wx = v and v["weather"]
     wf.decide_visit(c.cur, c.actor, session_id, body.decision, {**{k: wx[k] for k in ("risk", "level", "reasons")}, "source": body.preset or "live"} if wx else None)
     return {"status": "saved"}
@@ -1112,10 +1120,20 @@ def analytics(c: Ctx = C):
 
 # ------------------------------------------------------------------ workforce, handover, escalations
 @router.get("/workforce")
-def workforce(c: Ctx = C):
+def workforce(c: Ctx = C, hospital_id: str | None = Query(None, pattern=r"^HOSP\d{4}$")):
     require_screen(c.actor, "workforce")
-    return {"rows": rows(c.cur, "SELECT nurse_id,full_name,specialty,department,shift,employment_status,current_patient_load,patient_assignment_capacity FROM nurses WHERE hospital_id=%s ORDER BY current_patient_load::float/patient_assignment_capacity DESC", (c.hospital,)),
-            "patients": [{**p, "name": person(c.actor, p)} for p in rows(c.cur, "SELECT patient_id,first_name,last_name,acuity_level,assigned_nurse_id FROM patients WHERE hospital_id=%s AND discharge_status<>'Discharged' ORDER BY patient_id", (c.hospital,))]}
+    if hospital_id:
+        assert_hospital(c.cur, c.actor, hospital_id)
+    h = c.hospital or hospital_id
+    H = (h, h)
+    nurses = rows(c.cur, """SELECT n.nurse_id,n.full_name,n.specialty,n.department,n.shift,n.employment_status,n.current_patient_load,n.patient_assignment_capacity,n.hospital_id,h.hospital_name,
+        COALESCE(a.done,0) done_30d,COALESCE(a.missed,0) missed_30d FROM nurses n JOIN hospitals h USING (hospital_id)
+        LEFT JOIN (SELECT p.assigned_nurse_id nurse_id,count(*) FILTER (WHERE s.session_status='Completed') done,count(*) FILTER (WHERE s.session_status='Missed') missed
+                   FROM therapy_sessions s JOIN patients p USING (patient_id) WHERE s.scheduled_datetime_utc BETWEEN NOW()-INTERVAL '30 days' AND NOW() AND p.discharge_status<>'Discharged' GROUP BY 1) a USING (nurse_id)
+        WHERE (%s::text IS NULL OR n.hospital_id=%s) ORDER BY n.current_patient_load::float/n.patient_assignment_capacity DESC,n.nurse_id""", H)
+    return {"rows": nurses, "scope": h and one(c.cur, "SELECT hospital_name FROM hospitals WHERE hospital_id=%s", (h,))["hospital_name"] or "All hospitals",
+            "hospitals": [] if c.hospital else rows(c.cur, "SELECT hospital_id,hospital_name FROM hospitals ORDER BY hospital_name"),
+            "patients": [{**p, "name": person(c.actor, p)} for p in rows(c.cur, "SELECT patient_id,first_name,last_name,acuity_level,assigned_nurse_id,hospital_id FROM patients WHERE (%s::text IS NULL OR hospital_id=%s) AND discharge_status<>'Discharged' ORDER BY patient_id", H)]}
 
 
 @router.get("/handover")
@@ -1123,8 +1141,8 @@ def handover(c: Ctx = C):
     require_screen(c.actor, "handover")
     pts = _priority(c)
     w, p = patient_filter(c.cur, c.actor, "n")
-    where = f"(n.patient_id IS NULL AND n.hospital_id=%s) OR ({w})"
-    return {"patients": pts[:12], "notes": rows(c.cur, f"SELECT n.* FROM cc_handover_notes n WHERE {where} ORDER BY created_at DESC LIMIT 40", [c.hospital, *p]),
+    where = f"(n.patient_id IS NULL AND (%s::text IS NULL OR n.hospital_id=%s)) OR ({w})"
+    return {"patients": pts[:12], "notes": rows(c.cur, f"SELECT n.* FROM cc_handover_notes n WHERE {where} ORDER BY created_at DESC LIMIT 40", [c.hospital, c.hospital, *p]),
             "decisions": [{"title": a["title"], "run_title": a["run_title"], "run_id": a["run_id"]} for a in _approvals(c)],
             "events": rows(c.cur, f"SELECT w.run_id,w.title,w.status,w.updated_at FROM cc_workflow_runs w WHERE {_run_scope(c)[0]} AND w.updated_at>NOW()-INTERVAL '12 hours' ORDER BY updated_at DESC LIMIT 15", _run_scope(c)[1])}
 
@@ -1139,7 +1157,7 @@ def add_note(body: NoteBody, c: Ctx = C):
     require_action(c.actor, "handover_write")
     if body.patient_id:
         assert_patient(c.cur, c.actor, body.patient_id)
-    c.cur.execute("INSERT INTO cc_handover_notes(hospital_id,patient_id,body,author) VALUES (%s,%s,%s,%s) RETURNING note_id", (c.hospital, body.patient_id, body.body, actor_label(c.actor)))
+    c.cur.execute("INSERT INTO cc_handover_notes(hospital_id,patient_id,body,author) VALUES (%s,%s,%s,%s) RETURNING note_id", (c.hospital or (body.patient_id and scalar(c.cur, "SELECT hospital_id FROM patients WHERE patient_id=%s", (body.patient_id,))) or HOME_HOSPITAL, body.patient_id, body.body, actor_label(c.actor)))
     n = c.cur.fetchone()["note_id"]
     audit(c.cur, c.actor, "handover_note", n, "HANDOVER_NOTE_ADDED", {}, {"patient_id": body.patient_id})
     return {"note_id": n}
@@ -1149,7 +1167,7 @@ def add_note(body: NoteBody, c: Ctx = C):
 def ack_note(note_id: int, c: Ctx = C):
     require_action(c.actor, "handover_write")
     n = one(c.cur, "SELECT * FROM cc_handover_notes WHERE note_id=%s FOR UPDATE", (note_id,))
-    if not n or n["hospital_id"] != c.hospital:
+    if not n or (c.hospital and n["hospital_id"] != c.hospital):
         raise HTTPException(404, {"error": "Note not found."})
     if n["patient_id"]:
         assert_patient(c.cur, c.actor, n["patient_id"])
