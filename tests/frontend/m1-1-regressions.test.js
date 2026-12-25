@@ -68,7 +68,7 @@ describe('M1.1 login page', () => {
 
 describe('M1.1 role module map', () => {
   const policy = JSON.parse(read('shared/access-policy.json'))
-  const mapSource = appSource.match(/const access=(\{[^\n]*\})\n/)[1]
+  const mapSource = appSource.match(/const access=(\{[^\r\n]*\})\r?\n/)[1]
   const access = Function(`return (${mapSource})`)()
 
   it('gives every policy role an explicit module list', () => {
